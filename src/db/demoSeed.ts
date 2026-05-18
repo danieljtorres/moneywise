@@ -54,6 +54,7 @@ export async function seedDemoData(): Promise<void> {
   const src: Record<string, string> = {};
   allSources.forEach((s) => (src[s.name] = s.id));
 
+  await db.transaction(async (trx) => {
   // ── Actualizar saldos de cuentas ──────────────────────────────────────────
   const balancesDemo: Record<string, number> = {
     "Deel USD": 3200,
@@ -67,7 +68,7 @@ export async function seedDemoData(): Promise<void> {
   };
   for (const [name, balance] of Object.entries(balancesDemo)) {
     if (acc[name]) {
-      await db
+      await trx
         .update(accounts)
         .set({ initialBalance: balance, updatedAt: now })
         .where(eq(accounts.id, acc[name]));
@@ -82,7 +83,7 @@ export async function seedDemoData(): Promise<void> {
       { ticker: "USDC", balance: 200 },
       { ticker: "ARS",  balance: 50000 },
     ]) {
-      await db.run(
+      await trx.run(
         sql`UPDATE account_assets SET initial_balance = ${balance} WHERE account_id = ${cryptoWalletId} AND ticker = ${ticker}`
       );
     }
@@ -105,7 +106,7 @@ export async function seedDemoData(): Promise<void> {
     tags?: string[];
   }): Promise<string> {
     const id = generateId();
-    await db.insert(transactions).values({
+    await trx.insert(transactions).values({
       id,
       type: data.type,
       date: data.date,
@@ -124,7 +125,7 @@ export async function seedDemoData(): Promise<void> {
     } as any);
     if (data.tags?.length) {
       for (const tag of data.tags) {
-        await db.insert(transactionTags).values({ transactionId: id, tag } as any);
+        await trx.insert(transactionTags).values({ transactionId: id, tag } as any);
       }
     }
     return id;
@@ -148,7 +149,7 @@ export async function seedDemoData(): Promise<void> {
   let iol = acc["IOL / InvertirOnline"];
   if (!iol) {
     iol = generateId();
-    await db.insert(accounts).values({
+    await trx.insert(accounts).values({
       id: iol,
       name: "IOL / InvertirOnline",
       owner: "Alejandra",
@@ -162,7 +163,7 @@ export async function seedDemoData(): Promise<void> {
     } as any);
   } else {
     // Resetear saldo si ya existía
-    await db.update(accounts).set({ initialBalance: 0, updatedAt: now }).where(eq(accounts.id, iol));
+    await trx.update(accounts).set({ initialBalance: 0, updatedAt: now }).where(eq(accounts.id, iol));
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -461,7 +462,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 1. Préstamo personal Santander — 12 cuotas, 6 pagadas
   const debtSantanderId = generateId();
-  await db.insert(debts).values({
+  await trx.insert(debts).values({
     id: debtSantanderId,
     name: "Préstamo Santander",
     type: "personal_loan",
@@ -493,7 +494,7 @@ export async function seedDemoData(): Promise<void> {
     { date: "2026-04-01", amount: 72000, installment: 6 },
   ];
   for (const p of debtSantanderPayments) {
-    await db.insert(debtPayments).values({
+    await trx.insert(debtPayments).values({
       id: generateId(),
       debtId: debtSantanderId,
       date: p.date,
@@ -505,7 +506,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 2. Cuotas celular — MP, 6 cuotas, 3 pagadas
   const debtCelularId = generateId();
-  await db.insert(debts).values({
+  await trx.insert(debts).values({
     id: debtCelularId,
     name: "Celular iPhone 16 — MP",
     type: "mp_loan",
@@ -532,7 +533,7 @@ export async function seedDemoData(): Promise<void> {
     { date: "2026-04-01", amount: 30000, installment: 3 },
   ];
   for (const p of debtCelularPayments) {
-    await db.insert(debtPayments).values({
+    await trx.insert(debtPayments).values({
       id: generateId(),
       debtId: debtCelularId,
       date: p.date,
@@ -544,7 +545,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 3. Deuda familiar USD
   const debtFamiliaId = generateId();
-  await db.insert(debts).values({
+  await trx.insert(debts).values({
     id: debtFamiliaId,
     name: "Préstamo familiar",
     type: "family_loan",
@@ -560,7 +561,7 @@ export async function seedDemoData(): Promise<void> {
     updatedAt: now,
   } as any);
 
-  await db.insert(debtPayments).values({
+  await trx.insert(debtPayments).values({
     id: generateId(),
     debtId: debtFamiliaId,
     date: "2026-01-15",
@@ -571,7 +572,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 4. Resumen Visa Santander
   const debtVisaId = generateId();
-  await db.insert(debts).values({
+  await trx.insert(debts).values({
     id: debtVisaId,
     name: "Resumen Visa mayo",
     type: "credit_card_statement",
@@ -595,7 +596,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 1. Viaje a Europa 2027
   const goalViajeId = generateId();
-  await db.insert(goals).values({
+  await trx.insert(goals).values({
     id: goalViajeId,
     name: "Viaje a Europa",
     type: "viaje",
@@ -621,7 +622,7 @@ export async function seedDemoData(): Promise<void> {
     { date: "2026-04-30", amount: 500, note: "Ahorro abr" },
   ];
   for (const c of goalViajeContribs) {
-    await db.insert(goalContributions).values({
+    await trx.insert(goalContributions).values({
       id: generateId(),
       goalId: goalViajeId,
       date: c.date,
@@ -633,7 +634,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 2. Fondo de emergencia
   const goalEmergenciaId = generateId();
-  await db.insert(goals).values({
+  await trx.insert(goals).values({
     id: goalEmergenciaId,
     name: "Fondo de emergencia",
     type: "emergencia",
@@ -660,7 +661,7 @@ export async function seedDemoData(): Promise<void> {
     { date: "2026-05-10", amount: 700, note: "Ahorro may — aporte extra" },
   ];
   for (const c of goalEmergenciaContribs) {
-    await db.insert(goalContributions).values({
+    await trx.insert(goalContributions).values({
       id: generateId(),
       goalId: goalEmergenciaId,
       date: c.date,
@@ -672,7 +673,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 3. Auto
   const goalAutoId = generateId();
-  await db.insert(goals).values({
+  await trx.insert(goals).values({
     id: goalAutoId,
     name: "Auto nuevo",
     type: "auto",
@@ -698,7 +699,7 @@ export async function seedDemoData(): Promise<void> {
     { date: "2026-04-30", amount: 800000, note: "Ahorro abr" },
   ];
   for (const c of goalAutoContribs) {
-    await db.insert(goalContributions).values({
+    await trx.insert(goalContributions).values({
       id: generateId(),
       goalId: goalAutoId,
       date: c.date,
@@ -710,7 +711,7 @@ export async function seedDemoData(): Promise<void> {
 
   // 4. Notebook nueva
   const goalNotebookId = generateId();
-  await db.insert(goals).values({
+  await trx.insert(goals).values({
     id: goalNotebookId,
     name: "Macbook Pro M4",
     type: "compra",
@@ -735,7 +736,7 @@ export async function seedDemoData(): Promise<void> {
     { date: "2026-04-30", amount: 350000, note: "Ahorro abr" },
   ];
   for (const c of goalNotebookContribs) {
-    await db.insert(goalContributions).values({
+    await trx.insert(goalContributions).values({
       id: generateId(),
       goalId: goalNotebookId,
       date: c.date,
@@ -753,7 +754,7 @@ export async function seedDemoData(): Promise<void> {
     const iQQQ = generateId();
     const iBTC = generateId();
 
-    await db.insert(investmentInstruments).values([
+    await trx.insert(investmentInstruments).values([
       { id: iSPY,  ticker: "SPY",     name: "SPDR S&P 500 ETF Trust", shortName: "SPY",  market: "NYSE",   type: "etf",    currency: "USD", lastPrice: 589.40,   lastPriceDate: "2026-05-17", createdAt: now },
       { id: iAAPL, ticker: "AAPL",    name: "Apple Inc.",              shortName: "AAPL", market: "NASDAQ", type: "stock",  currency: "USD", lastPrice: 196.80,   lastPriceDate: "2026-05-17", createdAt: now },
       { id: iQQQ,  ticker: "QQQ",     name: "Invesco QQQ Trust",       shortName: "QQQ",  market: "NASDAQ", type: "etf",    currency: "USD", lastPrice: 483.20,   lastPriceDate: "2026-05-17", createdAt: now },
@@ -780,7 +781,7 @@ export async function seedDemoData(): Promise<void> {
       { id: generateId(), accountId: broker, instrumentId: iAAPL, date: "2026-05-12", quantity: 2,    pricePerUnit: 194.50,  currency: "USD", commission: 1.50, commissionType: "flat", note: "Compra dip AAPL" },
     ];
     for (const lot of lots) {
-      await db.insert(investmentLots).values({ ...lot, transactionId: null, createdAt: now } as any);
+      await trx.insert(investmentLots).values({ ...lot, transactionId: null, createdAt: now } as any);
     }
   }
 
@@ -792,7 +793,7 @@ export async function seedDemoData(): Promise<void> {
     const iMELI = generateId();
     const iPAMP = generateId();
 
-    await db.insert(investmentInstruments).values([
+    await trx.insert(investmentInstruments).values([
       { id: iGGAL, ticker: "GGAL",    name: "Grupo Financiero Galicia",  shortName: "GGAL",  market: "BCBA",   type: "stock", currency: "ARS", lastPrice: 7820.00,   lastPriceDate: "2026-05-17", createdAt: now },
       { id: iYPF,  ticker: "YPF",     name: "YPF S.A.",                  shortName: "YPF",   market: "BCBA",   type: "stock", currency: "ARS", lastPrice: 23450.00,  lastPriceDate: "2026-05-17", createdAt: now },
       { id: iMELI, ticker: "MELI",    name: "MercadoLibre CEDEAR",       shortName: "MELI",  market: "BCBA",   type: "cedear", currency: "ARS", lastPrice: 103200.00, lastPriceDate: "2026-05-17", createdAt: now },
@@ -830,7 +831,7 @@ export async function seedDemoData(): Promise<void> {
       { id: generateId(), accountId: iol, instrumentId: iYPF,  date: "2026-05-13", quantity: 10,  pricePerUnit: 22900.00, currency: "ARS", commission: 350, commissionType: "flat", note: "YPF momentum" },
     ];
     for (const lot of iolLots) {
-      await db.insert(investmentLots).values({ ...lot, transactionId: null, createdAt: now } as any);
+      await trx.insert(investmentLots).values({ ...lot, transactionId: null, createdAt: now } as any);
     }
   }
 
@@ -843,4 +844,6 @@ export async function seedDemoData(): Promise<void> {
     amountFrom: 0,
     currencyFrom: "ARS",
   });
+  });
+
 }

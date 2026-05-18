@@ -22,6 +22,7 @@ import type { Transaction, Category, Account, Debt, InvestmentLot, InvestmentIns
 import { formatAmount } from "../../src/utils/helpers";
 import { shadow } from "../../src/utils/shadow";
 import BottomNav from "../../src/components/BottomNav";
+import AppIcon, { AppIconName } from "../../src/components/AppIcon";
 import { useTheme } from "../../src/theme/ThemeContext";
 import type { AppColors } from "../../src/theme";
 
@@ -45,7 +46,7 @@ function makeStyles(C: AppColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: C.headerBg, paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0 },
     header: { backgroundColor: C.headerBg, paddingTop: 20, paddingBottom: 20, paddingHorizontal: 24 },
-    headerTitle: { color: "#FFF", fontSize: 24, fontWeight: "800" },
+    headerTitle: { color: "#FFF", fontSize: 26, fontWeight: "800" },
     headerSub: { color: "rgba(255,255,255,0.55)", fontSize: 13, marginTop: 2 },
     scroll: { padding: 16 },
     periodRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
@@ -54,9 +55,8 @@ function makeStyles(C: AppColors) {
     periodText: { color: C.sub, fontWeight: "600", fontSize: 12 },
     periodTextActive: { color: "#0A3D2E" },
     tabBar: { flexDirection: "row", backgroundColor: C.bg, borderRadius: 14, padding: 4, marginBottom: 16, gap: 8, ...shadow(0.05, 2, 6, 1) },
-    tabBtn: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 10, gap: 2, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+    tabBtn: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 12, gap: 3, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.border },
     tabBtnActive: { backgroundColor: C.accent, borderColor: C.accent },
-    tabIcon: { fontSize: 18 },
     tabLabel: { fontSize: 10, color: C.sub, fontWeight: "600" },
     tabLabelActive: { color: "#0A3D2E" },
     statsRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
@@ -75,13 +75,12 @@ function makeStyles(C: AppColors) {
     chartToggleTxt: { color: C.sub, fontWeight: "600", fontSize: 13 },
     chartToggleTxtActive: { color: "#0A3D2E" },
     emptyChart: { alignItems: "center", paddingVertical: 32 },
-    emptyChartIcon: { fontSize: 36, marginBottom: 8 },
     emptyChartText: { color: C.sub, fontSize: 13 },
     catListRow: { flexDirection: "row", alignItems: "center", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.border },
     catDot: { width: 10, height: 10, borderRadius: 5, marginRight: 10 },
     catListName: { flex: 1, fontSize: 13, fontWeight: "500", color: C.text },
     catListPct: { fontSize: 12, color: C.sub, marginRight: 10, minWidth: 36, textAlign: "right" },
-    catListAmount: { fontSize: 13, fontWeight: "600", color: C.text, minWidth: 80, textAlign: "right" },
+    catListAmount: { fontSize: 13, fontWeight: "700", color: C.text, minWidth: 80, textAlign: "right" },
     debtListRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.border, gap: 10 },
     debtListLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
     miniBarBg: { height: 4, backgroundColor: C.border, borderRadius: 2, marginTop: 4, overflow: "hidden" },
@@ -91,7 +90,7 @@ function makeStyles(C: AppColors) {
     dashAmount: { fontSize: 13, fontWeight: "600" },
     dashTotal: { marginTop: 8, borderTopWidth: 2, borderTopColor: C.border, borderBottomWidth: 0 },
     dashTotalLabel: { fontSize: 14, fontWeight: "700", color: C.text, flex: 1 },
-    dashTotalAmount: { fontSize: 16, fontWeight: "800" },
+    dashTotalAmount: { fontSize: 17, fontWeight: "800" },
   });
 }
 
@@ -110,11 +109,11 @@ const PERIODS: { key: PeriodKey; label: string; months: number }[] = [
   { key: "12M", label: "12 meses", months: 12 },
 ];
 
-const TABS: { key: TabKey; label: string; icon: string }[] = [
-  { key: "gastos", label: "Gastos", icon: "💸" },
-  { key: "ingresos", label: "Ingresos", icon: "💰" },
-  { key: "deudas", label: "Deudas", icon: "💳" },
-  { key: "patrimonio", label: "Patrimonio", icon: "🏦" },
+const TABS: { key: TabKey; label: string; icon: AppIconName }[] = [
+  { key: "gastos",     label: "Gastos",     icon: "arrow-down" },
+  { key: "ingresos",  label: "Ingresos",   icon: "arrow-up" },
+  { key: "deudas",    label: "Deudas",     icon: "shield" },
+  { key: "patrimonio",label: "Patrimonio", icon: "trending-up" },
 ];
 
 const MONTHS_ES_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
@@ -233,7 +232,9 @@ function EmptyChart({ message }: { message: string }) {
   const s = useMemo(() => makeStyles(C), [C]);
   return (
     <View style={s.emptyChart}>
-      <Text style={s.emptyChartIcon}>📊</Text>
+      <View style={{ marginBottom: 12, opacity: 0.45 }}>
+        <AppIcon name="chart-bar" size={38} color={C.sub} />
+      </View>
       <Text style={s.emptyChartText}>{message}</Text>
     </View>
   );
@@ -356,10 +357,10 @@ function IngresosTab({ txs, catMap }: { txs: Transaction[]; catMap: Record<strin
 
       <View style={s.chartToggle}>
         <TouchableOpacity style={[s.chartToggleBtn, chartType === "line" && s.chartToggleBtnActive]} onPress={() => setChartType("line")}>
-          <Text style={[s.chartToggleTxt, chartType === "line" && s.chartToggleTxtActive]}>📈 Ing. vs Gasto</Text>
+          <Text style={[s.chartToggleTxt, chartType === "line" && s.chartToggleTxtActive]}>↑↓ Ing. vs Gasto</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[s.chartToggleBtn, chartType === "pie" && s.chartToggleBtnActive]} onPress={() => setChartType("pie")}>
-          <Text style={[s.chartToggleTxt, chartType === "pie" && s.chartToggleTxtActive]}>🥧 Distribución</Text>
+          <Text style={[s.chartToggleTxt, chartType === "pie" && s.chartToggleTxtActive]}>◎ Distribución</Text>
         </TouchableOpacity>
       </View>
 
@@ -619,7 +620,7 @@ function PatrimonioTab({ accounts, debts, balanceMap, lots, instrumentMap, txs }
       {brokerAcc.length > 0 && (
         <>
           <View style={[s.sectionHeader, { marginTop: 8, marginBottom: 10 }]}>
-            <Text style={s.sectionTitle}>📈 Inversiones</Text>
+            <Text style={s.sectionTitle}>Inversiones</Text>
             <Text style={s.sectionSub}>Cuentas broker · no incluidas en los totales líquidos</Text>
           </View>
 
@@ -760,7 +761,7 @@ export default function AnalyticsScreen() {
         <View style={s.tabBar}>
           {TABS.map((t) => (
             <TouchableOpacity key={t.key} style={[s.tabBtn, tab === t.key && s.tabBtnActive]} onPress={() => setTab(t.key)}>
-              <Text style={s.tabIcon}>{t.icon}</Text>
+              <AppIcon name={t.icon} size={20} color={tab === t.key ? "#0A3D2E" : C.text} />
               <Text style={[s.tabLabel, tab === t.key && s.tabLabelActive]}>{t.label}</Text>
             </TouchableOpacity>
           ))}

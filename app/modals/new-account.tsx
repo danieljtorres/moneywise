@@ -35,29 +35,46 @@ function makeStyles(C: AppColors) {
     },
     backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
     backText: { color: "#FFFFFF", fontSize: 30, lineHeight: 34 },
-    title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
-    saveBtn: { backgroundColor: C.accent, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8 },
+    title: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+    saveBtn: { backgroundColor: C.accent, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8 },
     saveBtnDisabled: { opacity: 0.5 },
-    saveBtnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
-    form: { flex: 1, padding: 20 },
-    label: { fontSize: 13, fontWeight: "600", color: C.sub, marginTop: 20, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 },
-    input: { backgroundColor: C.inputBg, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: C.text, borderWidth: 1, borderColor: C.inputBorder },
-    sectionHead: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 1, textTransform: "uppercase", marginTop: 8, marginBottom: 6 },
-    assetRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
+    saveBtnText: { color: "#0A3D2E", fontWeight: "700", fontSize: 14 },
+    form: { flex: 1 },
+    scroll: { flex: 1 },
+    scrollContent: { padding: 16, paddingBottom: 60 },
+    section: { backgroundColor: C.card, borderRadius: 16, marginBottom: 14, overflow: "hidden" },
+    sectionTitle: { color: C.sub, fontSize: 11, fontWeight: "700", textTransform: "uppercase", letterSpacing: 1.0, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 },
+    divider: { height: 1, backgroundColor: C.border, marginHorizontal: 16 },
+    inputRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14 },
+    inputText: { fontSize: 15, color: C.text, flex: 1 },
+    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingBottom: 16 },
+    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.bg },
+    chipActive: { borderColor: C.accent, backgroundColor: C.accent + "22" },
+    chipText: { color: C.sub, fontSize: 13, fontWeight: "600" },
+    chipTextActive: { color: C.accent, fontWeight: "700" },
+    assetsSection: { backgroundColor: C.card, borderRadius: 16, marginBottom: 14, overflow: "hidden" },
+    label: { fontSize: 11, fontWeight: "700", color: C.sub, textTransform: "uppercase", letterSpacing: 1.0, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 },
+    input: { fontSize: 15, color: C.text, flex: 1 },
+    sectionHead: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 1, textTransform: "uppercase", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
+    assetRow: { flexDirection: "row", alignItems: "center", paddingVertical: 12, paddingHorizontal: 16 },
+    assetDivider: { height: 1, backgroundColor: C.border, marginHorizontal: 16 },
     assetCheck: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.border, marginRight: 12, alignItems: "center", justifyContent: "center" },
     assetCheckActive: { backgroundColor: C.accent, borderColor: C.accent },
     assetCheckMark: { color: "#fff", fontSize: 14, fontWeight: "700" },
     assetEmoji: { fontSize: 18, marginRight: 8 },
+    assetBadge: { width: 36, height: 36, borderRadius: 18, alignItems: "center" as const, justifyContent: "center" as const, marginRight: 8 },
+    assetBadgeText: { fontSize: 12, fontWeight: "700" as const },
     assetName: { flex: 1, fontSize: 15, color: C.text },
-    assetTicker: { fontSize: 13, color: C.sub, fontWeight: "600", marginRight: 8 },
+    assetTicker: { fontSize: 13, color: C.text, fontWeight: "600", marginRight: 8, opacity: 0.55 },
     assetBalInput: { backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, width: 100, fontSize: 14, color: C.text, textAlign: "right" },
     // ── Crypto search ───────────────────────────────────────────────────────
-    searchSection: { marginTop: 16, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 14 },
-    searchSectionLabel: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 },
+    searchSection: { marginTop: 16, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 14, paddingBottom: 16 },
+    searchSectionLabel: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 1, textTransform: "uppercase", marginBottom: 8, paddingHorizontal: 16 },
     searchInputWrap: {
       flexDirection: "row", alignItems: "center",
       backgroundColor: C.inputBg, borderRadius: 12, borderWidth: 1, borderColor: C.inputBorder,
       paddingHorizontal: 14, paddingVertical: 2,
+      marginHorizontal: 16,
     },
     searchIcon: { fontSize: 16, marginRight: 8, color: C.sub },
     searchInput: { flex: 1, fontSize: 15, color: C.text, paddingVertical: Platform.OS === "ios" ? 12 : 10 },
@@ -219,18 +236,24 @@ export default function NewAccountModal() {
     return { fiat, stable, crypto };
   }, [allAssets]);
 
-  const renderAsset = (asset: SupportedAsset) => {
+  const renderAsset = (asset: SupportedAsset, index: number, arr: SupportedAsset[]) => {
     const selected = selectedTickers.has(asset.ticker);
-    const emoji = asset.flagEmoji ?? (asset.type === "stablecoin" ? "💵" : "🔷");
+    const badgeBg = asset.type === "fiat" ? C.accent + "22" : asset.type === "stablecoin" ? C.gold + "22" : C.blue + "22";
+    const badgeColor = asset.type === "fiat" ? C.accent : asset.type === "stablecoin" ? C.gold : C.blue;
+    const badgeLabel = asset.type === "fiat" ? asset.ticker.slice(0, 2) : asset.type === "stablecoin" ? "$" : asset.ticker.slice(0, 3);
     return (
-      <View key={asset.ticker} style={styles.assetRow}>
+      <View key={asset.ticker}>
+        {index > 0 && <View style={styles.assetDivider} />}
+        <View style={styles.assetRow}>
         <TouchableOpacity
           style={[styles.assetCheck, selected && styles.assetCheckActive]}
           onPress={() => toggleAsset(asset.ticker)}
         >
           {selected && <Text style={styles.assetCheckMark}>✓</Text>}
         </TouchableOpacity>
-        <Text style={styles.assetEmoji}>{emoji}</Text>
+        <View style={[styles.assetBadge, { backgroundColor: badgeBg }]}>
+          <Text style={[styles.assetBadgeText, { color: badgeColor }]}>{badgeLabel}</Text>
+        </View>
         <Text style={styles.assetName}>{asset.name}</Text>
         <Text style={styles.assetTicker}>{asset.ticker}</Text>
         {selected && (
@@ -243,6 +266,7 @@ export default function NewAccountModal() {
             placeholderTextColor={C.sub}
           />
         )}
+        </View>
       </View>
     );
   };
@@ -266,69 +290,81 @@ export default function NewAccountModal() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.form} contentContainerStyle={{ paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>Nombre</Text>
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholder="Ej: Binance, Santander, Wise..."
-          placeholderTextColor={C.sub}
-        />
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
 
-        <Text style={styles.label}>Titular</Text>
-        <CustomSelect
-          options={[
-            { label: "Daniel", value: "Daniel" },
-            { label: "Alejandra", value: "Alejandra" },
-            { label: "Compartida", value: "Shared" },
-          ]}
-          value={owner}
-          onChange={(v) => setOwner(v as Account["owner"])}
-        />
+        {/* ── Datos ── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Datos de la cuenta</Text>
+          <View style={styles.divider} />
+          <View style={styles.inputRow}>
+            <TextInput
+              style={styles.inputText}
+              value={name}
+              onChangeText={setName}
+              placeholder="Ej: Binance, Santander, Wise..."
+              placeholderTextColor={C.sub}
+            />
+          </View>
+        </View>
 
-        <Text style={styles.label}>Tipo de cuenta</Text>
-        <CustomSelect
-          options={[
-            { label: "Banco", value: "bank" },
-            { label: "Efectivo", value: "cash" },
-            { label: "Billetera digital", value: "wallet" },
-            { label: "Broker / Inversiones", value: "broker" },
-            { label: "Otro", value: "other" },
-          ]}
-          value={type}
-          onChange={(v) => setType(v as Account["type"])}
-        />
+        {/* ── Titular ── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Titular</Text>
+          <View style={styles.chipRow}>
+            {(["Daniel", "Alejandra", "Shared"] as Account["owner"][]).map((o) => (
+              <TouchableOpacity key={o} style={[styles.chip, owner === o && styles.chipActive]} onPress={() => setOwner(o)}>
+                <Text style={[styles.chipText, owner === o && styles.chipTextActive]}>{o === "Shared" ? "Compartida" : o}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
 
-        <Text style={styles.label}>Divisas y activos</Text>
-        <Text style={{ color: C.sub, fontSize: 12, marginBottom: 10 }}>
-          Seleccioná todas las monedas o cryptos que maneja esta cuenta. Podés ingresar el saldo inicial de cada una.
-        </Text>
+        {/* ── Tipo ── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Tipo de cuenta</Text>
+          <View style={styles.chipRow}>
+            {(["bank", "cash", "wallet", "broker", "other"] as Account["type"][]).map((t) => {
+              const labels: Record<string, string> = { bank: "Banco", cash: "Efectivo", wallet: "Billetera", broker: "Broker", other: "Otro" };
+              return (
+                <TouchableOpacity key={t} style={[styles.chip, type === t && styles.chipActive]} onPress={() => setType(t)}>
+                  <Text style={[styles.chipText, type === t && styles.chipTextActive]}>{labels[t]}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* ── Divisas y activos ── */}
+        <View style={styles.assetsSection}>
+          <Text style={styles.sectionTitle}>Divisas y activos</Text>
+          <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+            <Text style={{ color: C.sub, fontSize: 12 }}>Seleccioná todas las monedas o cryptos que maneja esta cuenta. Podés ingresar el saldo inicial de cada una.</Text>
+          </View>
 
         {grouped.fiat.length > 0 && (
           <>
             <Text style={styles.sectionHead}>Fiat</Text>
-            {grouped.fiat.map(renderAsset)}
+            {grouped.fiat.map((a, i, arr) => renderAsset(a, i, arr))}
           </>
         )}
         {grouped.stable.length > 0 && (
           <>
             <Text style={styles.sectionHead}>Stablecoins</Text>
-            {grouped.stable.map(renderAsset)}
+            {grouped.stable.map((a, i, arr) => renderAsset(a, i, arr))}
           </>
         )}
         {grouped.crypto.length > 0 && (
           <>
             <Text style={styles.sectionHead}>Crypto</Text>
-            {grouped.crypto.map(renderAsset)}
+            {grouped.crypto.map((a, i, arr) => renderAsset(a, i, arr))}
           </>
         )}
 
         {/* ── Inline crypto search ── */}
         <View style={styles.searchSection}>
-          <Text style={styles.searchSectionLabel}>🔍 Buscar crypto</Text>
+          <Text style={styles.searchSectionLabel}>Buscar crypto</Text>
           <View style={styles.searchInputWrap}>
-            <Text style={styles.searchIcon}>🔍</Text>
+            <Text style={[styles.searchIcon, { fontSize: 14 }]}>◎</Text>
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
@@ -397,6 +433,7 @@ export default function NewAccountModal() {
               <Text style={styles.searchEmptyText}>Sin resultados para "{searchQuery.trim()}"</Text>
             </View>
           )}
+        </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

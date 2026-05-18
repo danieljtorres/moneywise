@@ -145,14 +145,11 @@ function makeStyles(C: AppColors) {
 
     // Form inputs
     input: {
-      backgroundColor: C.inputBg,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: C.inputBorder,
-      color: C.text,
       fontSize: 16,
-      paddingHorizontal: 14,
+      color: C.text,
       paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: C.border,
     },
     inputRow: { flexDirection: "row", gap: 10 },
     inputHalf: { flex: 1 },
@@ -163,9 +160,9 @@ function makeStyles(C: AppColors) {
       flex: 1,
       paddingVertical: 10,
       borderRadius: 10,
-      backgroundColor: C.inputBg,
-      borderWidth: 1,
-      borderColor: C.inputBorder,
+      backgroundColor: C.bg,
+      borderWidth: 1.5,
+      borderColor: C.border,
       alignItems: "center",
     },
     commTypeBtnActive: { backgroundColor: C.accent, borderColor: C.accent },
@@ -611,8 +608,8 @@ export default function NewInvestmentBuyScreen() {
             <DateInput
               value={date}
               onChange={setDate}
-              bgColor={C.inputBg}
-              borderColor={C.inputBorder}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
 
@@ -624,8 +621,8 @@ export default function NewInvestmentBuyScreen() {
                   value={quantity}
                   onChangeValue={setQuantity}
                   placeholder="Cantidad"
-                  bgColor={C.inputBg}
-                  borderColor={C.inputBorder}
+                  bgColor="transparent"
+                  borderColor="transparent"
                   textColor={C.text}
                 />
               </View>
@@ -635,8 +632,8 @@ export default function NewInvestmentBuyScreen() {
                   onChangeValue={setPrice}
                   currency={sym.trim()}
                   placeholder="Precio"
-                  bgColor={C.inputBg}
-                  borderColor={C.inputBorder}
+                  bgColor="transparent"
+                  borderColor="transparent"
                   textColor={C.text}
                 />
               </View>
@@ -668,8 +665,8 @@ export default function NewInvestmentBuyScreen() {
                 onChangeValue={setCommission}
                 currency={commissionType === "flat" ? sym.trim() : "%"}
                 placeholder={commissionType === "flat" ? "0" : "0,00"}
-                bgColor={C.inputBg}
-                borderColor={C.inputBorder}
+                bgColor="transparent"
+                borderColor="transparent"
                 textColor={C.text}
               />
             </View>

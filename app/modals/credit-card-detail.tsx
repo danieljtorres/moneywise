@@ -216,16 +216,18 @@ function makeStyles(C: AppColors) {
       textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6,
     },
     input: {
-      backgroundColor: C.bg,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: C.border,
-      paddingHorizontal: 14,
-      paddingVertical: 11,
       fontSize: 15,
       color: C.text,
+      paddingVertical: 11,
+      borderBottomWidth: 1,
+      borderBottomColor: C.border,
       marginBottom: 14,
     },
+    fieldRow: { borderBottomWidth: 1, borderBottomColor: C.border, marginBottom: 14 },
+    sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+    sheetTitleInline: { fontSize: 17, fontWeight: "700", color: C.text },
+    sheetCancelInline: { fontSize: 15, color: C.sub, padding: 4 },
+    sheetSaveInline: { fontSize: 15, color: C.accent, fontWeight: "700", padding: 4 },
     row2: { flexDirection: "row", gap: 12 },
     halfField: { flex: 1 },
     sheetBtnRow: { flexDirection: "row", gap: 10, marginTop: 6 },
@@ -675,7 +677,15 @@ export default function CreditCardDetailScreen() {
       <Modal visible={sheetMode === "add"} transparent animationType="slide" onRequestClose={() => setSheetMode(null)}>
         <View style={s.overlay}>
           <ScrollView style={s.sheet} keyboardShouldPersistTaps="handled">
-            <Text style={s.sheetTitle}>📄 Cargar resumen</Text>
+            <View style={s.sheetHeader}>
+              <TouchableOpacity onPress={() => setSheetMode(null)}>
+                <Text style={s.sheetCancelInline}>Cancelar</Text>
+              </TouchableOpacity>
+              <Text style={s.sheetTitleInline}>Cargar resumen</Text>
+              <TouchableOpacity onPress={submitAdd}>
+                <Text style={s.sheetSaveInline}>Guardar</Text>
+              </TouchableOpacity>
+            </View>
 
             {/* PDF picker — entrada principal */}
             <TouchableOpacity style={s.pdfPickerBtn} onPress={pickPdf} disabled={parsing}>
@@ -763,23 +773,23 @@ export default function CreditCardDetailScreen() {
               multiline
             />
 
-            <View style={s.sheetBtnRow}>
-              <TouchableOpacity style={s.cancelBtn} onPress={() => setSheetMode(null)}>
-                <Text style={s.cancelBtnText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={s.confirmBtn} onPress={submitAdd}>
-                <Text style={s.confirmBtnText}>Guardar resumen</Text>
-              </TouchableOpacity>
-            </View>
           </ScrollView>
         </View>
       </Modal>
 
-      {/* ── Card payment sheet ── */}
+      {/* ── Card payment sheet ── */}}
       <Modal visible={sheetMode === "pay"} transparent animationType="slide" onRequestClose={() => setSheetMode(null)}>
         <View style={s.overlay}>
           <ScrollView style={s.sheet} keyboardShouldPersistTaps="handled">
-            <Text style={s.sheetTitle}>💳 Pagar {debt.name}</Text>
+            <View style={s.sheetHeader}>
+              <TouchableOpacity onPress={() => setSheetMode(null)}>
+                <Text style={s.sheetCancelInline}>Cancelar</Text>
+              </TouchableOpacity>
+              <Text style={s.sheetTitleInline}>Pagar {debt.name}</Text>
+              <TouchableOpacity onPress={submitPay}>
+                <Text style={s.sheetSaveInline}>Pagar</Text>
+              </TouchableOpacity>
+            </View>
 
             {urgentStmt && (
               <Text style={{ color: C.sub, fontSize: 13, marginBottom: 4 }}>
@@ -859,14 +869,6 @@ export default function CreditCardDetailScreen() {
               </Text>
             )}
 
-            <View style={s.sheetBtnRow}>
-              <TouchableOpacity style={s.cancelBtn} onPress={() => setSheetMode(null)}>
-                <Text style={s.cancelBtnText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={s.confirmBtn} onPress={submitCardPayment}>
-                <Text style={s.confirmBtnText}>Confirmar pago</Text>
-              </TouchableOpacity>
-            </View>
           </ScrollView>
         </View>
       </Modal>

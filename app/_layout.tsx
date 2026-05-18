@@ -6,16 +6,17 @@ import { ActivityIndicator, Platform, Text, View } from "react-native";
 if (Platform.OS === "web" && typeof console !== "undefined") {
   const _origError = console.error.bind(console);
   console.error = (...args: any[]) => {
-    const msg = typeof args[0] === "string" ? args[0] : "";
+    const all = args.map((a) => (typeof a === "string" ? a : "")).join(" ");
     if (
-      msg.includes("transform-origin") ||
-      msg.includes("onStartShouldSetResponder") ||
-      msg.includes("onResponderTerminationRequest") ||
-      msg.includes("onResponderGrant") ||
-      msg.includes("onResponderMove") ||
-      msg.includes("onResponderRelease") ||
-      msg.includes("onResponderTerminate") ||
-      msg.includes("onPressIn")
+      all.includes("transform-origin") ||
+      all.includes("transformOrigin") ||
+      all.includes("onStartShouldSetResponder") ||
+      all.includes("onResponderTerminationRequest") ||
+      all.includes("onResponderGrant") ||
+      all.includes("onResponderMove") ||
+      all.includes("onResponderRelease") ||
+      all.includes("onResponderTerminate") ||
+      all.includes("onPressIn")
     ) return;
     _origError(...args);
   };

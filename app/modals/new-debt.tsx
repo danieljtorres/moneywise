@@ -33,18 +33,18 @@ function makeStyles(C: AppColors) {
     },
     cancelBtn: { padding: 8 },
     cancelText: { color: "rgba(255,255,255,0.7)", fontSize: 15 },
-    title: { color: "#FFF", fontSize: 18, fontWeight: "700" },
+    title: { color: "#FFF", fontSize: 17, fontWeight: "700" },
     saveBtn: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18 },
     saveText: { color: "#0A3D2E", fontWeight: "700", fontSize: 14 },
     scroll: { padding: 16 },
-    card: { backgroundColor: C.card, borderRadius: 16, padding: 18, marginBottom: 14, ...shadow(0.05, 2, 6, 1) },
-    field: { marginBottom: 16 },
-    fieldLabel: { color: C.sub, fontSize: 12, fontWeight: "600", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 },
-    input: { backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: C.text },
-    textarea: { height: 72, textAlignVertical: "top" },
+    card: { backgroundColor: C.card, borderRadius: 16, marginBottom: 14, overflow: "hidden", ...shadow(0.05, 2, 6, 1) },
+    field: { paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: C.border },
+    fieldLabel: { color: C.sub, fontSize: 11, fontWeight: "700", marginTop: 12, marginBottom: 4, textTransform: "uppercase", letterSpacing: 1.0 },
+    input: { fontSize: 15, color: C.text, paddingVertical: 12 },
+    textarea: { minHeight: 72, textAlignVertical: "top" },
     row: { flexDirection: "row" },
-    segScroll: { marginBottom: 0 },
-    segRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    segScroll: { paddingBottom: 14 },
+    segRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 14 },
     seg: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border },
     segActive: { backgroundColor: C.accent + "22", borderColor: C.accent },
     segText: { color: C.sub, fontSize: 13, fontWeight: "500" },
@@ -245,8 +245,8 @@ export default function NewDebtModal() {
               value={originalAmount}
               onChangeValue={setOriginalAmount}
               currency={currency}
-              bgColor={C.inputBg}
-              borderColor={C.border}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
           </Field>
@@ -273,8 +273,8 @@ export default function NewDebtModal() {
                       value={installmentAmount}
                       onChangeValue={setInstallmentAmount}
                       currency={currency}
-                      bgColor={C.inputBg}
-                      borderColor={C.border}
+                      bgColor="transparent"
+                      borderColor="transparent"
                       textColor={C.text}
                     />
                   </Field>
@@ -314,8 +314,8 @@ export default function NewDebtModal() {
               <DateInput
                 value={startDate}
                 onChange={setStartDate}
-                bgColor={C.inputBg}
-                borderColor={C.border}
+                bgColor="transparent"
+                borderColor="transparent"
                 textColor={C.text}
               />
             </Field>
@@ -328,8 +328,8 @@ export default function NewDebtModal() {
                   <DateInput
                     value={endDate}
                     onChange={setEndDate}
-                    bgColor={C.inputBg}
-                    borderColor={C.border}
+                    bgColor="transparent"
+                    borderColor="transparent"
                     textColor={C.text}
                   />
                 </Field>
@@ -340,8 +340,8 @@ export default function NewDebtModal() {
                   <DateInput
                     value={nextDueDate}
                     onChange={setNextDueDate}
-                    bgColor={C.inputBg}
-                    borderColor={C.border}
+                    bgColor="transparent"
+                    borderColor="transparent"
                     textColor={C.text}
                   />
                 </Field>

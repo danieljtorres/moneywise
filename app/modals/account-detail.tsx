@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   RefreshControl,
   ScrollView,
@@ -37,7 +38,6 @@ import { formatAmount } from "../../src/utils/helpers";
 import { shadow } from "../../src/utils/shadow";
 import { useTheme } from "../../src/theme/ThemeContext";
 import type { AppColors } from "../../src/theme";
-import CustomSelect from "../../src/components/CustomSelect";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -194,21 +194,24 @@ function makeStyles(C: AppColors) {
     balanceSub: { fontSize: 13, color: C.sub, marginTop: 4 },
     progressBg: { height: 6, backgroundColor: C.border, borderRadius: 3, marginTop: 12, width: "100%" },
     progressFill: { height: 6, borderRadius: 3, backgroundColor: C.accent },
-    // Edit form
-    editForm: { backgroundColor: C.card, borderRadius: 18, padding: 18, marginBottom: 12, gap: 14, ...shadow(0.04, 2, 8, 1) },
-    editField: {},
-    editFieldLabel: { fontSize: 11, fontWeight: "700", color: C.sub, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6 },
-    editInput: {
-      backgroundColor: C.bg,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: C.border,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      fontSize: 15,
-      color: C.text,
-    },
+    // Edit form → bottom sheet
+    editOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+    editSheet: { backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "85%" },
+    editSheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: C.border },
+    editSheetCancel: { fontSize: 15, color: C.sub },
+    editSheetTitle: { fontSize: 17, fontWeight: "700", color: C.text },
+    editSheetSave: { fontSize: 15, color: C.accent, fontWeight: "700" },
+    editSheetSaveDisabled: { opacity: 0.4 },
+    editSheetScroll: { padding: 20, paddingBottom: 40 },
+    editFieldLabel: { fontSize: 11, fontWeight: "700", color: C.sub, textTransform: "uppercase", letterSpacing: 0.8, marginTop: 20, marginBottom: 8 },
+    editFieldRow: { borderBottomWidth: 1, borderBottomColor: C.border },
+    editInput: { fontSize: 15, color: C.text, paddingVertical: 12 },
     editInputMulti: { minHeight: 72, textAlignVertical: "top" },
+    editChipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 4 },
+    editChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.bg },
+    editChipActive: { borderColor: C.accent, backgroundColor: C.accent + "22" },
+    editChipText: { color: C.sub, fontSize: 13, fontWeight: "600" },
+    editChipTextActive: { color: C.accent, fontWeight: "700" },
     // Broker portfolio button
     portfolioBtn: {
       backgroundColor: "#1565C0",
@@ -509,14 +512,9 @@ export default function AccountDetailScreen() {
           </TouchableOpacity>
           <View style={s.headerActions}>
             {editing ? (
-              <>
-                <TouchableOpacity style={s.editBtn} onPress={() => setEditing(false)}>
-                  <Text style={s.editBtnText}>Cancelar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={s.saveBtn} onPress={saveEdit}>
-                  <Text style={s.saveBtnText}>Guardar</Text>
-                </TouchableOpacity>
-              </>
+              <TouchableOpacity style={s.editBtn} onPress={() => setEditing(true)}>
+                <Text style={s.editBtnText}>✏ Editar</Text>
+              </TouchableOpacity>
             ) : (
               <TouchableOpacity style={s.editBtn} onPress={startEdit}>
                 <Text style={s.editBtnText}>✏ Editar</Text>
@@ -555,143 +553,145 @@ export default function AccountDetailScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} colors={[C.accent]} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Edit form ── */}
-        {editing && (
-          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-            <Text style={s.sectionLabel}>Editar cuenta</Text>
-            <View style={s.editForm}>
-              <View style={s.editField}>
-                <Text style={s.editFieldLabel}>Nombre</Text>
-                <TextInput
-                  style={s.editInput}
-                  value={editName}
-                  onChangeText={setEditName}
-                  placeholder="Nombre de la cuenta"
-                  placeholderTextColor={C.sub}
-                  returnKeyType="next"
-                />
+        {/* ── Edit sheet modal ── */}
+        <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
+          <KeyboardAvoidingView style={s.editOverlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+            <View style={s.editSheet}>
+              <View style={s.editSheetHeader}>
+                <TouchableOpacity onPress={() => setEditing(false)}>
+                  <Text style={s.editSheetCancel}>Cancelar</Text>
+                </TouchableOpacity>
+                <Text style={s.editSheetTitle}>Editar cuenta</Text>
+                <TouchableOpacity onPress={saveEdit}>
+                  <Text style={s.editSheetSave}>Guardar</Text>
+                </TouchableOpacity>
               </View>
-              <View style={s.editField}>
-                <Text style={s.editFieldLabel}>Titular</Text>
-                <CustomSelect
-                  options={[
-                    { label: "Daniel", value: "Daniel" },
-                    { label: "Alejandra", value: "Alejandra" },
-                    { label: "Compartida", value: "Shared" },
-                  ]}
-                  value={editOwner}
-                  onChange={(v) => setEditOwner(v as Account["owner"])}
-                />
-              </View>
-              <View style={s.editField}>
-                <Text style={s.editFieldLabel}>Tipo de cuenta</Text>
-                <CustomSelect
-                  options={[
-                    { label: "Banco", value: "bank" },
-                    { label: "Efectivo", value: "cash" },
-                    { label: "Billetera digital", value: "wallet" },
-                    { label: "Broker / Inversiones", value: "broker" },
-                    { label: "Otro", value: "other" },
-                  ]}
-                  value={editType}
-                  onChange={(v) => setEditType(v as Account["type"])}
-                />
-              </View>
-              {!isMultiAsset && (
-                <View style={s.editField}>
-                  <Text style={s.editFieldLabel}>Moneda</Text>
-                  {txs.length > 0 ? (
-                    <View style={s.editLocked}>
-                      <Text style={s.editLockedValue}>{account.currency === "ARS" ? "Pesos ARS" : "Dólares USD"}</Text>
-                      <Text style={s.editLockedIcon}>🔒</Text>
-                    </View>
-                  ) : (
-                    <CustomSelect
-                      options={[
-                        { label: "Pesos ARS", value: "ARS" },
-                        { label: "Dólares USD", value: "USD" },
-                      ]}
-                      value={editCurrency}
-                      onChange={(v) => setEditCurrency(v as Account["currency"])}
-                    />
-                  )}
-                  <View style={[s.editWarning, txs.length > 0 && s.editWarningLocked]}>
-                    <Text style={[s.editWarningText, txs.length > 0 && s.editWarningTextLocked]}>
-                      {txs.length > 0
-                        ? `🔒 No se puede cambiar la moneda: la cuenta ya tiene ${txs.length} movimiento${txs.length !== 1 ? "s" : ""} registrado${txs.length !== 1 ? "s" : ""}. Cambiarla corrompería todos los montos históricos.`
-                        : "Solo cambiá la moneda si la cuenta todavía no tiene ningún movimiento registrado."}
-                    </Text>
-                  </View>
+              <ScrollView style={s.editSheetScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                <Text style={[s.editFieldLabel, { marginTop: 0 }]}>NOMBRE</Text>
+                <View style={s.editFieldRow}>
+                  <TextInput
+                    style={s.editInput}
+                    value={editName}
+                    onChangeText={setEditName}
+                    placeholder="Nombre de la cuenta"
+                    placeholderTextColor={C.sub}
+                    returnKeyType="next"
+                  />
                 </View>
-              )}
-              {isMultiAsset ? (
-                // Per-asset initial balance inputs for multi-currency accounts
-                <>
-                  {assetBalances.map((e) => (
-                    <View key={e.asset.ticker} style={s.editField}>
-                      <Text style={s.editFieldLabel}>Saldo inicial {e.asset.ticker}</Text>
+
+                <Text style={s.editFieldLabel}>TITULAR</Text>
+                <View style={s.editChipRow}>
+                  {(["Daniel", "Alejandra", "Shared"] as Account["owner"][]).map((o) => (
+                    <TouchableOpacity key={o} style={[s.editChip, editOwner === o && s.editChipActive]} onPress={() => setEditOwner(o)}>
+                      <Text style={[s.editChipText, editOwner === o && s.editChipTextActive]}>{o === "Shared" ? "Compartida" : o}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={s.editFieldLabel}>TIPO</Text>
+                <View style={s.editChipRow}>
+                  {(["bank", "cash", "wallet", "broker", "other"] as Account["type"][]).map((t) => {
+                    const labels: Record<string, string> = { bank: "Banco", cash: "Efectivo", wallet: "Billetera", broker: "Broker", other: "Otro" };
+                    return (
+                      <TouchableOpacity key={t} style={[s.editChip, editType === t && s.editChipActive]} onPress={() => setEditType(t)}>
+                        <Text style={[s.editChipText, editType === t && s.editChipTextActive]}>{labels[t]}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {!isMultiAsset && (
+                  <>
+                    <Text style={s.editFieldLabel}>MONEDA</Text>
+                    {txs.length > 0 ? (
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, opacity: 0.5, paddingVertical: 8 }}>
+                        <Text style={{ fontSize: 15, color: C.text }}>{account.currency}</Text>
+                        <Text style={{ fontSize: 14 }}>🔒</Text>
+                      </View>
+                    ) : (
+                      <View style={s.editChipRow}>
+                        {(["ARS", "USD"] as Account["currency"][]).map((cur) => (
+                          <TouchableOpacity key={cur} style={[s.editChip, editCurrency === cur && s.editChipActive]} onPress={() => setEditCurrency(cur)}>
+                            <Text style={[s.editChipText, editCurrency === cur && s.editChipTextActive]}>{cur === "ARS" ? "Pesos ARS" : "Dólares USD"}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    )}
+                    {txs.length > 0 && (
+                      <Text style={{ color: "#FF6B6B", fontSize: 11, marginTop: 4 }}>
+                        🔒 Con movimientos registrados no se puede cambiar la moneda.
+                      </Text>
+                    )}
+                  </>
+                )}
+
+                {isMultiAsset ? (
+                  <>
+                    <Text style={s.editFieldLabel}>SALDO INICIAL POR ACTIVO</Text>
+                    {assetBalances.map((e) => (
+                      <View key={e.asset.ticker} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border, gap: 12 }}>
+                        <Text style={{ fontSize: 14, fontWeight: "700", color: C.text, minWidth: 50 }}>{e.asset.ticker}</Text>
+                        <TextInput
+                          style={[s.editInput, { flex: 1, textAlign: "right" }]}
+                          value={editAssetBalances[e.asset.ticker] ?? ""}
+                          onChangeText={(v) => setEditAssetBalances((prev) => ({ ...prev, [e.asset.ticker]: v }))}
+                          keyboardType="decimal-pad"
+                          placeholder="0"
+                          placeholderTextColor={C.sub}
+                        />
+                      </View>
+                    ))}
+                    <Text style={{ color: C.sub, fontSize: 11, marginTop: 8 }}>
+                      El saldo inicial es el punto de partida. Cambiarlo afecta el balance actual.
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={s.editFieldLabel}>SALDO INICIAL</Text>
+                    <View style={s.editFieldRow}>
                       <TextInput
                         style={s.editInput}
-                        value={editAssetBalances[e.asset.ticker] ?? ""}
-                        onChangeText={(v) =>
-                          setEditAssetBalances((prev) => ({ ...prev, [e.asset.ticker]: v }))
-                        }
+                        value={editInitialBalance}
+                        onChangeText={setEditInitialBalance}
                         keyboardType="decimal-pad"
                         placeholder="0"
                         placeholderTextColor={C.sub}
                       />
                     </View>
-                  ))}
-                  <View style={s.editWarning}>
-                    <Text style={s.editWarningText}>
-                      El saldo inicial de cada activo es el punto de partida. Cambiarlo afecta el balance actual.
+                    <Text style={{ color: C.sub, fontSize: 11, marginTop: 4 }}>
+                      El saldo inicial es el punto de partida del balance actual.
                     </Text>
-                  </View>
-                </>
-              ) : (
-                <View style={s.editField}>
-                  <Text style={s.editFieldLabel}>Saldo inicial</Text>
+                  </>
+                )}
+
+                <Text style={s.editFieldLabel}>INSTITUCIÓN</Text>
+                <View style={s.editFieldRow}>
                   <TextInput
                     style={s.editInput}
-                    value={editInitialBalance}
-                    onChangeText={setEditInitialBalance}
-                    keyboardType="decimal-pad"
-                    placeholder="0"
+                    value={editInstitution}
+                    onChangeText={setEditInstitution}
+                    placeholder="Ej: Banco Santander"
                     placeholderTextColor={C.sub}
+                    returnKeyType="next"
                   />
-                  <View style={s.editWarning}>
-                    <Text style={s.editWarningText}>
-                      El saldo inicial es el punto de partida del balance. Cambiarlo afecta el saldo actual de la cuenta.
-                    </Text>
-                  </View>
                 </View>
-              )}
-              <View style={s.editField}>
-                <Text style={s.editFieldLabel}>Institución</Text>
-                <TextInput
-                  style={s.editInput}
-                  value={editInstitution}
-                  onChangeText={setEditInstitution}
-                  placeholder="Ej: Banco Santander"
-                  placeholderTextColor={C.sub}
-                  returnKeyType="next"
-                />
-              </View>
-              <View style={s.editField}>
-                <Text style={s.editFieldLabel}>Notas</Text>
-                <TextInput
-                  style={[s.editInput, s.editInputMulti]}
-                  value={editNotes}
-                  onChangeText={setEditNotes}
-                  placeholder="Notas opcionales…"
-                  placeholderTextColor={C.sub}
-                  multiline
-                  numberOfLines={3}
-                />
-              </View>
+
+                <Text style={s.editFieldLabel}>NOTAS</Text>
+                <View style={s.editFieldRow}>
+                  <TextInput
+                    style={[s.editInput, s.editInputMulti]}
+                    value={editNotes}
+                    onChangeText={setEditNotes}
+                    placeholder="Notas opcionales…"
+                    placeholderTextColor={C.sub}
+                    multiline
+                    numberOfLines={3}
+                  />
+                </View>
+              </ScrollView>
             </View>
           </KeyboardAvoidingView>
-        )}
+        </Modal>
 
         {/* ── Balance ── */}
         <Text style={s.sectionLabel}>Saldo actual</Text>

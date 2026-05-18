@@ -180,14 +180,11 @@ function makeStyles(C: AppColors) {
     saveBtnText: { color: "#FFF", fontWeight: "700", fontSize: 16 },
 
     input: {
-      backgroundColor: C.inputBg,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: C.inputBorder,
-      color: C.text,
       fontSize: 16,
-      paddingHorizontal: 14,
+      color: C.text,
       paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: C.border,
     },
     hintText: { fontSize: 12, color: C.sub, marginTop: 6, lineHeight: 18 },
   });
@@ -470,8 +467,8 @@ export default function NewInvestmentSellScreen() {
               value={quantity}
               onChangeValue={setQuantity}
               placeholder={`Máx: ${fmtQty(maxQty)}`}
-              bgColor={C.inputBg}
-              borderColor={C.inputBorder ?? C.border}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
             <Text style={s.hintText}>Máximo disponible: {fmtQty(maxQty)} unidades</Text>
@@ -509,8 +506,8 @@ export default function NewInvestmentSellScreen() {
                 value={price}
                 onChangeValue={setPrice}
                 currency={sellCurrency}
-                bgColor={C.inputBg}
-                borderColor={C.inputBorder ?? C.border}
+                bgColor="transparent"
+                borderColor="transparent"
                 textColor={C.text}
               />
             )}
@@ -525,8 +522,8 @@ export default function NewInvestmentSellScreen() {
             <DateInput
               value={date}
               onChange={setDate}
-              bgColor={C.inputBg}
-              borderColor={C.inputBorder ?? C.border}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
 
@@ -550,8 +547,8 @@ export default function NewInvestmentSellScreen() {
               onChangeValue={setCommission}
               currency={commissionType === "percent" ? undefined : sellCurrency}
               placeholder={commissionType === "percent" ? "0.00 %" : "0.00"}
-              bgColor={C.inputBg}
-              borderColor={C.inputBorder ?? C.border}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
 
@@ -625,8 +622,8 @@ export default function NewInvestmentSellScreen() {
                     items={accountOptions}
                     value={toAccountId}
                     onChange={setToAccountId}
-                    bgColor={C.inputBg}
-                    borderColor={C.inputBorder ?? C.border}
+                    bgColor="transparent"
+                    borderColor="transparent"
                     textColor={C.text}
                   />
                 </View>

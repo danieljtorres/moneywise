@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../src/theme/ThemeContext";
 import type { AppColors } from "../../src/theme";
+import AppIcon, { AppIconName } from "../../src/components/AppIcon";
 import { shadow } from "../../src/utils/shadow";
 import ConfirmDialog from "../../src/components/ConfirmDialog";
 
@@ -62,7 +63,6 @@ function makeStyles(C: AppColors) {
       alignItems: "center",
       justifyContent: "center",
     },
-    rowIconText: { fontSize: 18 },
     rowContent: { flex: 1 },
     rowLabel: { fontSize: 15, fontWeight: "600", color: C.text },
     rowSubtitle: { fontSize: 12, color: C.sub, marginTop: 2, lineHeight: 16 },
@@ -101,7 +101,7 @@ function SettingsRow({
   last,
   danger,
 }: {
-  icon: string;
+  icon: AppIconName;
   label: string;
   subtitle?: string;
   right?: React.ReactNode;
@@ -118,7 +118,7 @@ function SettingsRow({
       activeOpacity={onPress ? 0.7 : 1}
     >
       <View style={s.rowIcon}>
-        <Text style={s.rowIconText}>{icon}</Text>
+        <AppIcon name={icon} size={20} color={danger ? C.red : C.sub} />
       </View>
       <View style={s.rowContent}>
         <Text style={[s.rowLabel, danger && { color: C.red }]}>{label}</Text>
@@ -137,7 +137,7 @@ function SettingsToggle({
   onValueChange,
   last,
 }: {
-  icon: string;
+  icon: AppIconName;
   label: string;
   subtitle?: string;
   value: boolean;
@@ -379,14 +379,14 @@ export default function SettingsScreen() {
         <SectionHeader title="Notificaciones" />
         <SettingsCard>
           <SettingsToggle
-            icon="🔔"
+            icon="bell"
             label="Vencimientos de deudas"
             subtitle="Alertas antes del vencimiento de cuotas y resúmenes"
             value={notifVencimientos}
             onValueChange={setNotifVencimientos}
           />
           <SettingsRow
-            icon="📅"
+            icon="calendar"
             label="Días de anticipación"
             subtitle="Cuántos días antes avisar"
             onPress={cycleDias}
@@ -397,28 +397,28 @@ export default function SettingsScreen() {
             }
           />
           <SettingsToggle
-            icon="💳"
+            icon="card"
             label="Resúmenes de tarjeta"
             subtitle="Aviso cuando cierra y vence cada tarjeta"
             value={notifTarjetas}
             onValueChange={setNotifTarjetas}
           />
           <SettingsToggle
-            icon="📊"
+            icon="chart-bar"
             label="Alertas de gastos"
             subtitle="Aviso cuando los gastos superan el promedio"
             value={notifGastos}
             onValueChange={setNotifGastos}
           />
           <SettingsToggle
-            icon="🎯"
+            icon="target"
             label="Progreso de objetivos"
             subtitle="Notificaciones sobre tus goals financieros"
             value={notifGoals}
             onValueChange={setNotifGoals}
           />
           <SettingsToggle
-            icon="💵"
+            icon="exchange"
             label="Variación de tipo de cambio"
             subtitle="Alertas ante movimientos significativos del dólar"
             value={notifTipoCambio}
@@ -431,7 +431,7 @@ export default function SettingsScreen() {
         <SectionHeader title="Divisas y moneda" />
         <SettingsCard>
           <SettingsRow
-            icon="🏛"
+            icon="bank"
             label="Moneda base"
             subtitle="Moneda principal para cálculos y gráficos"
             onPress={cycleMoneda}
@@ -442,7 +442,7 @@ export default function SettingsScreen() {
             }
           />
           <SettingsRow
-            icon="💱"
+            icon="exchange"
             label="Tipo de dólar por defecto"
             subtitle="Usado para conversiones automáticas"
             onPress={cycleTipoDolar}
@@ -455,7 +455,7 @@ export default function SettingsScreen() {
             }
           />
           <SettingsRow
-            icon="🌐"
+            icon="globe"
             label="Fuente de cotización"
             subtitle="dolarapi.com (automático)"
             last
@@ -466,21 +466,21 @@ export default function SettingsScreen() {
         <SectionHeader title="Pantalla principal" />
         <SettingsCard>
           <SettingsToggle
-            icon="💰"
+            icon="trending-up"
             label="Mostrar equivalente en USD"
             subtitle="Total patrimonial expresado en dólares"
             value={mostrarUSDEquiv}
             onValueChange={setMostrarUSDEquiv}
           />
           <SettingsToggle
-            icon="🌙"
+            icon="moon"
             label="Modo oscuro"
             subtitle="Cambia el tema de la aplicación"
             value={isDark}
             onValueChange={toggleTheme}
           />
           <SettingsToggle
-            icon="👁"
+            icon="eye"
             label="Ocultar montos"
             subtitle="Censurar cifras en pantalla (privacidad)"
             value={hideBalances}
@@ -493,14 +493,14 @@ export default function SettingsScreen() {
         <SectionHeader title="Privacidad y seguridad" />
         <SettingsCard>
           <SettingsToggle
-            icon="🔐"
+            icon="lock"
             label="Bloqueo con PIN"
             subtitle={bloqueoPIN ? `PIN activo · Toca para desactivar` : "Solicitar PIN al abrir la app"}
             value={bloqueoPIN}
             onValueChange={handlePinToggle}
           />
           <SettingsToggle
-            icon="👆"
+            icon="fingerprint"
             label="Biometría / Face ID"
             subtitle={bloqueoPIN ? "Usar huella o reconocimiento facial" : "Activá primero el bloqueo con PIN"}
             value={biometria}
@@ -516,25 +516,25 @@ export default function SettingsScreen() {
         <SectionHeader title="Configuración" />
         <SettingsCard>
           <SettingsRow
-            icon="👤"
+            icon="person"
             label="Titulares"
             subtitle="Crear, editar y administrar los titulares de cuentas"
             onPress={() => router.push("/modals/manage-holders" as any)}
           />
           <SettingsRow
-            icon="💰"
+            icon="cash"
             label="Fuentes de ingreso"
             subtitle="Administrar las fuentes de ingreso (trabajo, freelance...)"
             onPress={() => router.push("/modals/manage-income-sources" as any)}
           />
           <SettingsRow
-            icon="🏷"
+            icon="tag"
             label="Categorías"
             subtitle="Crear, editar y organizar categorías de gastos e ingresos"
             onPress={() => router.push("/modals/manage-categories" as any)}
           />
           <SettingsRow
-            icon="💱"
+            icon="wallet"
             label="Activos y Divisas"
             subtitle="Gestionar cryptos, stablecoins y divisas disponibles"
             onPress={() => router.push("/modals/manage-assets" as any)}
@@ -546,19 +546,19 @@ export default function SettingsScreen() {
         <SectionHeader title="Datos y sincronización" />
         <SettingsCard>
           <SettingsRow
-            icon="🔄"
+            icon="refresh"
             label="Reconciliación manual"
             subtitle="Ajustar saldos para que coincidan con la realidad"
             onPress={handleReconcile}
           />
           <SettingsRow
-            icon="📤"
+            icon="upload"
             label="Exportar datos"
             subtitle="Descargar todos tus movimientos en CSV"
             onPress={handleExport}
           />
           <SettingsRow
-            icon="📥"
+            icon="download"
             label="Importar datos"
             subtitle="Cargar movimientos desde CSV, Excel o texto"
             onPress={() => router.push("/modals/import" as any)}
@@ -570,13 +570,13 @@ export default function SettingsScreen() {
         <SectionHeader title="Preview Mode" />
         <SettingsCard>
           <SettingsRow
-            icon="🎭"
+            icon="play"
             label={demoLoading ? "Cargando..." : "Activar Preview Mode"}
             subtitle="6 meses de movimientos, deudas y metas ficticias"
             onPress={demoLoading ? undefined : handleLoadDemo}
           />
           <SettingsRow
-            icon="🧹"
+            icon="trash"
             label="Salir de Preview Mode"
             subtitle="Elimina datos de preview. Las cuentas se mantienen."
             onPress={handleClearDemo}
@@ -589,7 +589,7 @@ export default function SettingsScreen() {
         <SectionHeader title="Zona peligrosa" />
         <SettingsCard>
           <SettingsRow
-            icon="🗑"
+            icon="trash"
             label="Borrar todos los datos"
             subtitle="Elimina todos los movimientos y resetea saldos"
             onPress={handleClearData}
@@ -601,14 +601,14 @@ export default function SettingsScreen() {
         {/* ── SOBRE LA APP ── */}
         <SectionHeader title="Sobre la app" />
         <SettingsCard>
-          <SettingsRow icon="📱" label="Versión" right={<Text style={s.versionText}>1.0.0</Text>} />
+          <SettingsRow icon="phone" label="Versión" right={<Text style={s.versionText}>1.0.0</Text>} />
           <SettingsRow
-            icon="🐛"
+            icon="bug"
             label="Reportar un problema"
             onPress={() => Alert.alert("Próximamente", "El reporte de bugs estará disponible pronto.")}
           />
           <SettingsRow
-            icon="📄"
+            icon="document"
             label="Términos y privacidad"
             onPress={() => Alert.alert("Próximamente")}
             last

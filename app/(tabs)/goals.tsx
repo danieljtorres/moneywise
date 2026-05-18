@@ -28,22 +28,11 @@ import type { Goal, Account } from "../../src/models/types";
 import { formatAmount } from "../../src/utils/helpers";
 import { shadow } from "../../src/utils/shadow";
 import BottomNav from "../../src/components/BottomNav";
+import AppIcon, { GOAL_ICON } from "../../src/components/AppIcon";
 import MoneyInput from "../../src/components/MoneyInput";
 import DateInput from "../../src/components/DateInput";
-import CustomSelect from "../../src/components/CustomSelect";
 import { useTheme } from "../../src/theme/ThemeContext";
 import type { AppColors } from "../../src/theme";
-
-const GOAL_ICONS: Record<string, string> = {
-  compra: "🛍️",
-  viaje: "✈️",
-  casa: "🏠",
-  auto: "🚗",
-  emergencia: "🆘",
-  inversion: "📈",
-  educacion: "📚",
-  otro: "🎯",
-};
 
 const STATUS_COLOR: Record<string, string> = {
   planned: "#78909C",
@@ -79,14 +68,14 @@ function makeStyles(C: AppColors) {
       alignItems: "center",
       justifyContent: "space-between",
     },
-    headerTitle: { color: "#FFF", fontSize: 24, fontWeight: "800" },
+    headerTitle: { color: "#FFF", fontSize: 26, fontWeight: "800" },
     addBtn: {
       backgroundColor: C.accent,
       paddingHorizontal: 16,
       paddingVertical: 8,
       borderRadius: 20,
     },
-    addBtnText: { color: "#0A3D2E", fontWeight: "700", fontSize: 14 },
+    addBtnText: { color: "#0A3D2E", fontWeight: "700", fontSize: 13 },
     scroll: { paddingHorizontal: 16, paddingBottom: 120 },
     summaryCard: {
       backgroundColor: C.card,
@@ -96,22 +85,22 @@ function makeStyles(C: AppColors) {
       marginTop: -4,
       ...shadow(0.08, 4, 16, 4),
     },
-    summaryTitle: { color: C.sub, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 14 },
+    summaryTitle: { color: C.sub, fontSize: 11, fontWeight: "700", textTransform: "uppercase", letterSpacing: 1.0, marginBottom: 14 },
     summaryMain: { color: C.text, fontSize: 18, fontWeight: "700" },
     summaryRow: { flexDirection: "row", gap: 0 },
     summaryItem: { flex: 1, alignItems: "center" },
     summaryDivider: { width: 1, backgroundColor: C.border },
-    summaryAmount: { color: C.text, fontSize: 20, fontWeight: "800" },
+    summaryAmount: { color: C.text, fontSize: 22, fontWeight: "800" },
     summaryCurrency: { color: C.sub, fontSize: 11, marginTop: 2, fontWeight: "600" },
     summarySubRow: { flexDirection: "row", gap: 8, marginTop: 14, flexWrap: "wrap" },
     summaryPill: { backgroundColor: C.accentDim, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6 },
     summaryPillText: { fontSize: 12, color: C.accent, fontWeight: "600" },
     sectionTitle: {
-      fontSize: 13,
-      fontWeight: "600",
+      fontSize: 11,
+      fontWeight: "700",
       color: C.sub,
       textTransform: "uppercase",
-      letterSpacing: 0.8,
+      letterSpacing: 1.0,
       marginBottom: 10,
       marginTop: 4,
     },
@@ -124,24 +113,23 @@ function makeStyles(C: AppColors) {
     },
     cardTop: { flexDirection: "row", alignItems: "center", marginBottom: 16, gap: 12 },
     iconBg: { width: 48, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-    icon: { fontSize: 24 },
     cardInfo: { flex: 1 },
     cardTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 2 },
-    cardName: { fontSize: 16, fontWeight: "700", color: C.text, flex: 1, marginRight: 8 },
-    cardSub: { color: C.sub, fontSize: 13 },
+    cardName: { fontSize: 15, fontWeight: "700", color: C.text, flex: 1, marginRight: 8 },
+    cardSub: { color: C.sub, fontSize: 12 },
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-    badgeText: { fontSize: 11, fontWeight: "600" },
+    badgeText: { fontSize: 11, fontWeight: "700" },
     amounts: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 },
-    currentAmount: { fontSize: 22, fontWeight: "700", color: C.text },
-    targetAmount: { color: C.sub, fontSize: 13, marginTop: 2 },
+    currentAmount: { fontSize: 22, fontWeight: "800", color: C.text },
+    targetAmount: { color: C.sub, fontSize: 12, marginTop: 2 },
     remainingBox: { alignItems: "flex-end" },
-    remainingLabel: { color: C.sub, fontSize: 12 },
-    remainingAmount: { fontSize: 16, fontWeight: "600", color: C.text },
+    remainingLabel: { color: C.sub, fontSize: 10, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
+    remainingAmount: { fontSize: 15, fontWeight: "700", color: C.text },
     progressBg: { height: 8, backgroundColor: C.border, borderRadius: 4, marginBottom: 6 },
     progressFill: { height: 8, borderRadius: 4 },
     progressFooter: { flexDirection: "row", justifyContent: "space-between" },
-    progressPct: { color: C.sub, fontSize: 12 },
-    deadline: { fontSize: 12, color: C.sub },
+    progressPct: { color: C.sub, fontSize: 11 },
+    deadline: { fontSize: 11, color: C.sub },
     addFundsBtn: {
       marginTop: 14,
       borderWidth: 1.5,
@@ -149,7 +137,7 @@ function makeStyles(C: AppColors) {
       paddingVertical: 10,
       alignItems: "center",
     },
-    addFundsBtnText: { fontWeight: "600", fontSize: 14 },
+    addFundsBtnText: { fontWeight: "700", fontSize: 13 },
     linkedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" },
     linkedPill: {
       flexDirection: "row",
@@ -180,8 +168,8 @@ function makeStyles(C: AppColors) {
     linkAccBtnText: { fontSize: 11, color: C.sub },
     empty: { alignItems: "center", paddingTop: 80, paddingHorizontal: 32 },
     emptyIcon: { fontSize: 56, marginBottom: 16 },
-    emptyTitle: { fontSize: 18, fontWeight: "700", color: C.text, marginBottom: 8 },
-    emptySub: { fontSize: 14, color: C.sub, textAlign: "center", lineHeight: 22, marginBottom: 24 },
+    emptyTitle: { fontSize: 17, fontWeight: "700", color: C.text, marginBottom: 8 },
+    emptySub: { fontSize: 13, color: C.sub, textAlign: "center", lineHeight: 20, marginBottom: 24 },
     emptyBtn: {
       backgroundColor: C.accent,
       paddingHorizontal: 24,
@@ -205,26 +193,19 @@ function makeStyles(C: AppColors) {
       paddingBottom: 40,
       gap: 4,
     },
-    sheetTitle: { fontSize: 17, fontWeight: "700", color: C.text, marginBottom: 8 },
-    sheetLabel: { fontSize: 12, fontWeight: "600", color: C.sub, marginBottom: 5, marginTop: 12, textTransform: "uppercase" },
-    sheetInput: {
-      backgroundColor: C.inputBg,
-      borderWidth: 1,
-      borderColor: C.border,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      fontSize: 15,
-      color: C.text,
-    },
-    sheetBtns: { flexDirection: "row", gap: 10, marginTop: 20 },
-    sheetCancelBtn: {
-      flex: 1, paddingVertical: 12, borderRadius: 10, alignItems: "center",
-      backgroundColor: C.bg, borderWidth: 1, borderColor: C.border,
-    },
-    sheetCancelText: { color: C.text, fontWeight: "600" },
-    sheetSaveBtn: { flex: 2, paddingVertical: 12, borderRadius: 10, alignItems: "center", backgroundColor: C.accent },
-    sheetSaveText: { color: "#0A3D2E", fontWeight: "700" },
+    sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
+    sheetTitle: { fontSize: 17, fontWeight: "700", color: C.text },
+    sheetCancel: { fontSize: 15, color: C.sub, padding: 4 },
+    sheetSave: { fontSize: 15, color: C.accent, fontWeight: "700", padding: 4 },
+    sheetSaveDisabled: { opacity: 0.4 },
+    sheetLabel: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 0.8, textTransform: "uppercase", marginTop: 14, marginBottom: 4 },
+    fieldRow: { borderBottomWidth: 1, borderBottomColor: C.border },
+    sheetInput: { fontSize: 15, color: C.text, paddingVertical: 12 },
+    accountChipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+    accountChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.bg },
+    accountChipActive: { borderColor: C.accent, backgroundColor: C.accent + "22" },
+    accountChipText: { color: C.sub, fontSize: 13, fontWeight: "600" },
+    accountChipTextActive: { color: C.accent, fontWeight: "700" },
   });
 }
 
@@ -263,7 +244,7 @@ function GoalCard({
   // Effective current = manual contributions + linked balances
   const effectiveCurrent = goal.currentAmount + linkedBalance;
   const pct = goal.targetAmount > 0 ? Math.min(1, effectiveCurrent / goal.targetAmount) : 0;
-  const icon = goal.icon || GOAL_ICONS[goal.type] || "🎯";
+  const iconName = GOAL_ICON[goal.type] ?? "target";
   const remaining = Math.max(0, goal.targetAmount - effectiveCurrent);
   const color = goal.color || C.accent;
 
@@ -281,7 +262,7 @@ function GoalCard({
     <TouchableOpacity style={s.card} onLongPress={handleLongPress} activeOpacity={0.85}>
       <View style={s.cardTop}>
         <View style={[s.iconBg, { backgroundColor: color + "20" }]}>
-          <Text style={s.icon}>{icon}</Text>
+          <AppIcon name={iconName} size={22} color={color} />
         </View>
         <View style={s.cardInfo}>
           <View style={s.cardTitleRow}>
@@ -669,39 +650,42 @@ export default function GoalsScreen() {
         <TouchableOpacity style={s.overlay} activeOpacity={1} onPress={() => setContribGoal(null)}>
           <TouchableOpacity activeOpacity={1} onPress={() => {}}>
             <View style={s.sheet}>
-              <Text style={s.sheetTitle}>Abonar a "{contribGoal.name}"</Text>
-              <Text style={s.sheetLabel}>Monto</Text>
+              <View style={s.sheetHeader}>
+                <TouchableOpacity onPress={() => setContribGoal(null)}>
+                  <Text style={s.sheetCancel}>Cancelar</Text>
+                </TouchableOpacity>
+                <Text style={s.sheetTitle}>Abonar</Text>
+                <TouchableOpacity onPress={saveContrib} disabled={contribSaving}>
+                  <Text style={[s.sheetSave, contribSaving && s.sheetSaveDisabled]}>Abonar</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={s.sheetLabel}>MONTO</Text>
               <MoneyInput
                 value={contribAmount}
                 onChangeValue={setContribAmount}
                 currency={contribGoal.currency}
-                bgColor={C.inputBg}
-                borderColor={C.border}
+                bgColor="transparent"
+                borderColor="transparent"
                 textColor={C.text}
               />
-              <Text style={s.sheetLabel}>Fecha</Text>
+              <Text style={s.sheetLabel}>FECHA</Text>
               <DateInput
                 value={contribDate}
                 onChange={setContribDate}
-                bgColor={C.inputBg}
-                borderColor={C.border}
+                bgColor="transparent"
+                borderColor="transparent"
                 textColor={C.text}
+                accentColor={C.accent}
               />
-              <Text style={s.sheetLabel}>Nota (opcional)</Text>
-              <TextInput
-                style={s.sheetInput}
-                value={contribNote}
-                onChangeText={setContribNote}
-                placeholder="Ej: depósito de sueldo"
-                placeholderTextColor={C.sub}
-              />
-              <View style={s.sheetBtns}>
-                <TouchableOpacity style={s.sheetCancelBtn} onPress={() => setContribGoal(null)}>
-                  <Text style={s.sheetCancelText}>Cancelar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={s.sheetSaveBtn} onPress={saveContrib} disabled={contribSaving}>
-                  <Text style={s.sheetSaveText}>{contribSaving ? "Guardando..." : "Abonar"}</Text>
-                </TouchableOpacity>
+              <Text style={s.sheetLabel}>NOTA (OPCIONAL)</Text>
+              <View style={s.fieldRow}>
+                <TextInput
+                  style={s.sheetInput}
+                  value={contribNote}
+                  onChangeText={setContribNote}
+                  placeholder="Ej: depósito de sueldo"
+                  placeholderTextColor={C.sub}
+                />
               </View>
             </View>
           </TouchableOpacity>
@@ -713,18 +697,31 @@ export default function GoalsScreen() {
         <TouchableOpacity style={s.overlay} activeOpacity={1} onPress={() => setLinkGoal(null)}>
           <TouchableOpacity activeOpacity={1} onPress={() => {}}>
             <View style={s.sheet}>
-              <Text style={s.sheetTitle}>Vincular cuenta a "{linkGoal.name}"</Text>
-              <Text style={s.sheetLabel}>Cuenta</Text>
-              <CustomSelect
-                items={accounts.map((a) => ({ label: `${a.name} — ${a.owner}`, value: a.id }))}
-                value={linkAccountId}
-                onChange={setLinkAccountId}
-                bgColor={C.inputBg}
-                borderColor={C.border}
-                textColor={C.text}
-              />
-              <Text style={s.sheetLabel}>Porcentaje del saldo a contar</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <View style={s.sheetHeader}>
+                <TouchableOpacity onPress={() => setLinkGoal(null)}>
+                  <Text style={s.sheetCancel}>Cancelar</Text>
+                </TouchableOpacity>
+                <Text style={s.sheetTitle}>Vincular cuenta</Text>
+                <TouchableOpacity onPress={saveLinkAccount}>
+                  <Text style={s.sheetSave}>Vincular</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={s.sheetLabel}>CUENTA</Text>
+              <View style={s.accountChipRow}>
+                {accounts.map((a) => (
+                  <TouchableOpacity
+                    key={a.id}
+                    style={[s.accountChip, linkAccountId === a.id && s.accountChipActive]}
+                    onPress={() => setLinkAccountId(a.id)}
+                  >
+                    <Text style={[s.accountChipText, linkAccountId === a.id && s.accountChipTextActive]}>
+                      {a.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={s.sheetLabel}>PORCENTAJE DEL SALDO</Text>
+              <View style={[s.fieldRow, { flexDirection: "row", alignItems: "center", gap: 8 }]}>
                 <TextInput
                   style={[s.sheetInput, { flex: 1 }]}
                   value={linkFraction}
@@ -736,17 +733,9 @@ export default function GoalsScreen() {
                 />
                 <Text style={{ color: C.sub, fontSize: 16, fontWeight: "600" }}>%</Text>
               </View>
-              <Text style={{ color: C.sub, fontSize: 11, marginTop: 4 }}>
-                100% = todo el saldo · 50% = la mitad · podés vincular la misma cuenta a varios objetivos con distintos porcentajes
+              <Text style={{ color: C.sub, fontSize: 11, marginTop: 6, lineHeight: 16 }}>
+                100% = todo el saldo · 50% = la mitad
               </Text>
-              <View style={s.sheetBtns}>
-                <TouchableOpacity style={s.sheetCancelBtn} onPress={() => setLinkGoal(null)}>
-                  <Text style={s.sheetCancelText}>Cancelar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={s.sheetSaveBtn} onPress={saveLinkAccount}>
-                  <Text style={s.sheetSaveText}>Vincular</Text>
-                </TouchableOpacity>
-              </View>
             </View>
           </TouchableOpacity>
         </TouchableOpacity>

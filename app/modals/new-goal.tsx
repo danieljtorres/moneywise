@@ -24,34 +24,34 @@ function makeStyles(C: AppColors) {
   return StyleSheet.create({
     header: {
       backgroundColor: C.headerBg,
-      paddingTop: 52,
-      paddingBottom: 16,
-      paddingHorizontal: 16,
+      paddingTop: Platform.OS === "ios" ? 56 : 48,
+      paddingBottom: 20,
+      paddingHorizontal: 20,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
     cancelBtn: { padding: 8 },
-    cancelText: { color: "#AAD4C4", fontSize: 15 },
+    cancelText: { color: "rgba(255,255,255,0.7)", fontSize: 15 },
     title: { color: "#FFF", fontSize: 17, fontWeight: "700" },
     saveBtn: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18 },
     saveText: { color: "#0A3D2E", fontWeight: "700", fontSize: 14 },
     scroll: { padding: 16 },
-    card: { backgroundColor: C.card, borderRadius: 16, padding: 18, marginBottom: 14, ...shadow(0.05, 2, 6, 1) },
-    field: { marginBottom: 16 },
-    fieldLabel: { color: C.sub, fontSize: 12, fontWeight: "600", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 },
-    input: { backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: C.text },
-    textarea: { height: 72, textAlignVertical: "top" },
-    segRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    card: { backgroundColor: C.card, borderRadius: 16, marginBottom: 14, overflow: "hidden", ...shadow(0.05, 2, 6, 1) },
+    field: { paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: C.border },
+    fieldLabel: { color: C.sub, fontSize: 11, fontWeight: "700", marginTop: 12, marginBottom: 4, textTransform: "uppercase", letterSpacing: 1.0 },
+    input: { fontSize: 15, color: C.text, paddingVertical: 12 },
+    textarea: { minHeight: 72, textAlignVertical: "top" },
+    segRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 14 },
     seg: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border },
     segActive: { backgroundColor: C.accent + "22", borderColor: C.accent },
     segText: { color: C.sub, fontSize: 13, fontWeight: "500" },
     segTextActive: { color: C.accent, fontWeight: "700" },
-    typeRow: { flexDirection: "row", gap: 8, paddingBottom: 4 },
+    typeRow: { flexDirection: "row", gap: 8, paddingBottom: 14 },
     typeItem: { width: 80, alignItems: "center", paddingVertical: 12, borderRadius: 14, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.bg },
     typeIcon: { fontSize: 24, marginBottom: 4 },
     typeLabel: { fontSize: 11, fontWeight: "600", color: C.sub, textAlign: "center" },
-    colorRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 4 },
+    colorRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 4, paddingBottom: 14 },
     colorDot: { width: 32, height: 32, borderRadius: 16 },
     colorDotActive: { borderWidth: 3, borderColor: "#FFF", ...shadow(0.3, 2, 4, 4) },
   });
@@ -223,8 +223,8 @@ export default function NewGoalModal() {
               value={targetAmount}
               onChangeValue={setTargetAmount}
               currency={currency}
-              bgColor={C.inputBg}
-              borderColor={C.border}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
           </Field>
@@ -233,8 +233,8 @@ export default function NewGoalModal() {
             <DateInput
               value={deadline}
               onChange={setDeadline}
-              bgColor={C.inputBg}
-              borderColor={C.border}
+              bgColor="transparent"
+              borderColor="transparent"
               textColor={C.text}
             />
           </Field>

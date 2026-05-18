@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import BottomNav from "../../src/components/BottomNav";
+import AppIcon, { ACCOUNT_ICON } from "../../src/components/AppIcon";
 import { getAllBalances, getAccountAssetBalances, type AssetBalanceEntry } from "../../src/services/balanceService";
 import { refreshAssetPrices } from "../../src/services/assetPriceService";
 import { getAllTransactions } from "../../src/repositories/transactionRepository";
@@ -31,23 +32,14 @@ import { shadow } from "../../src/utils/shadow";
 import { useTheme } from "../../src/theme/ThemeContext";
 import type { AppColors } from "../../src/theme";
 
-const ACCOUNT_TYPE_STYLE: Record<Account["type"], { bg: string; text: string; sub: string; bal: string }> = {
-  bank:   { bg: "#1565C0", text: "#FFFFFF", sub: "rgba(255,255,255,0.72)", bal: "#FFFFFF" },
-  cash:   { bg: "#2E7D32", text: "#FFFFFF", sub: "rgba(255,255,255,0.72)", bal: "#FFFFFF" },
-  wallet: { bg: "#6A1B9A", text: "#FFFFFF", sub: "rgba(255,255,255,0.72)", bal: "#FFFFFF" },
-  card:   { bg: "#0277BD", text: "#FFFFFF", sub: "rgba(255,255,255,0.72)", bal: "#FFFFFF" },
-  broker: { bg: "#BF6000", text: "#FFFFFF", sub: "rgba(255,255,255,0.72)", bal: "#FFFFFF" },
-  other:  { bg: "#37474F", text: "#FFFFFF", sub: "rgba(255,255,255,0.72)", bal: "#FFFFFF" },
+const ACCOUNT_TYPE_STYLE: Record<Account["type"], { bg: string; accent: string }> = {
+  bank:   { bg: "#0C2444", accent: "#5B9CF6" },  // deep navy    + electric blue
+  cash:   { bg: "#07281A", accent: "#00C897" },  // deep forest  + mint brand
+  wallet: { bg: "#1A0C3D", accent: "#A78BFA" },  // deep indigo  + soft lavender
+  card:   { bg: "#09203C", accent: "#38BDF8" },  // midnight     + sky blue
+  broker: { bg: "#251200", accent: "#F59E0B" },  // deep ember   + warm gold
+  other:  { bg: "#111920", accent: "#94A3B8" },  // charcoal     + silver
 };
-const ACCOUNT_TYPE_ICON: Record<Account["type"], string> = {
-  bank:   "🏦",
-  cash:   "💵",
-  wallet: "🌐",
-  card:   "💳",
-  broker: "📈",
-  other:  "🗂",
-};
-
 type FilterKey = "all" | TransactionType;
 
 type AccountWithAssets = {
@@ -112,19 +104,18 @@ const cSt = StyleSheet.create({
   card: { borderRadius: 16, padding: 14, marginRight: 10, ...shadow(0.12, 3, 10, 3) },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 },
   accountName: { fontSize: 13, fontWeight: "700", flex: 1, marginRight: 6, color: "#FFFFFF" },
-  typeIcon: { fontSize: 18 },
+  typeTag: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   balance: { fontSize: 18, fontWeight: "800", marginBottom: 2, color: "#FFFFFF" },
-  accountOwner: { fontSize: 11, fontWeight: "500", color: "rgba(255,255,255,0.65)" },
+  accountOwner: { fontSize: 11, fontWeight: "500", color: "rgba(255,255,255,0.55)" },
   // multi-asset
   assetRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
-  assetTicker: { fontSize: 11, fontWeight: "700", color: "rgba(255,255,255,0.60)", width: 40 },
+  assetTicker: { fontSize: 11, fontWeight: "700", color: "rgba(255,255,255,0.55)", width: 40 },
   assetAmt: { fontSize: 13, fontWeight: "800", color: "#FFFFFF", textAlign: "right", flex: 1 },
-  totalLine: { fontSize: 10, color: "rgba(255,255,255,0.50)", marginTop: 6, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.15)", paddingTop: 6 },
+  totalLine: { fontSize: 10, color: "rgba(255,255,255,0.45)", marginTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)", paddingTop: 6 },
 });
 
 function UnifiedAccountCard({ item }: { item: AccountWithAssets }) {
   const style = ACCOUNT_TYPE_STYLE[item.account.type];
-  const icon = ACCOUNT_TYPE_ICON[item.account.type];
   const { hideBalances } = useTheme();
   const isMulti = item.assets.length > 1;
   const primary = item.assets[0];
@@ -132,13 +123,20 @@ function UnifiedAccountCard({ item }: { item: AccountWithAssets }) {
 
   return (
     <TouchableOpacity
-      style={[cSt.card, { backgroundColor: style.bg, width: isMulti ? 175 : 155 }]}
+      style={[cSt.card, {
+        backgroundColor: style.bg,
+        width: isMulti ? 175 : 155,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.07)",
+      }]}
       onPress={() => router.push(`/modals/account-detail?id=${item.account.id}` as any)}
       activeOpacity={0.82}
     >
       <View style={cSt.cardTop}>
         <Text style={cSt.accountName} numberOfLines={1}>{item.account.name}</Text>
-        <Text style={cSt.typeIcon}>{icon}</Text>
+        <View style={[cSt.typeTag, { backgroundColor: style.accent + "22" }]}>
+          <AppIcon name={ACCOUNT_ICON[item.account.type]} size={15} color={style.accent} />
+        </View>
       </View>
 
       {isMulti ? (
@@ -188,7 +186,7 @@ function makeRowStyles(C: AppColors) {
     iconCircle: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", marginRight: 12 },
     iconText: { fontSize: 18, fontWeight: "700" },
     info: { flex: 1 },
-    txLabel: { fontSize: 14, fontWeight: "600", color: C.text },
+    txLabel: { fontSize: 14, fontWeight: "700", color: C.text },
     txAccounts: { fontSize: 11, color: C.sub, marginTop: 1 },
     txDate: { fontSize: 12, color: C.sub, marginTop: 2 },
     note: { fontSize: 12, color: C.sub, maxWidth: 80, marginRight: 8 },
@@ -399,7 +397,7 @@ export default function HomeScreen() {
           style={{ padding: 6, marginTop: 2 }}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Text style={{ fontSize: 22 }}>⚙️</Text>
+          <AppIcon name="settings" size={22} color="rgba(255,255,255,0.65)" />
         </TouchableOpacity>
       </View>
 
@@ -415,13 +413,13 @@ export default function HomeScreen() {
             style={[s.viewTab, activeView === "liquid" && s.viewTabActive]}
             onPress={() => setActiveView("liquid")}
           >
-            <Text style={[s.viewTabText, activeView === "liquid" && s.viewTabTextActive]}>💧 Activos Líquidos</Text>
+            <Text style={[s.viewTabText, activeView === "liquid" && s.viewTabTextActive]}>Activos Líquidos</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[s.viewTab, activeView === "invest" && s.viewTabActive]}
             onPress={() => setActiveView("invest")}
           >
-            <Text style={[s.viewTabText, activeView === "invest" && s.viewTabTextActive]}>📈 Inversiones</Text>
+            <Text style={[s.viewTabText, activeView === "invest" && s.viewTabTextActive]}>Inversiones</Text>
           </TouchableOpacity>
         </View>
 
@@ -451,9 +449,9 @@ export default function HomeScreen() {
             <View style={s.totalsCard}>
               <Text style={s.totalsLabel}>Balance líquido</Text>
               <View style={s.totalsRow}>
-                <View style={s.totalItem}>
+                <View style={[s.totalItem, s.totalItemPrimary]}>
                   <Text style={s.totalCurrency}>ARS</Text>
-                  <Text style={s.totalAmount}>{hideBalances ? "••••••" : formatAmount(totalARS, "")}</Text>
+                  <Text style={[s.totalAmount, s.totalAmountPrimary]}>{hideBalances ? "••••••" : formatAmount(totalARS, "")}</Text>
                 </View>
                 <View style={s.totalDivider} />
                 <View style={s.totalItem}>
@@ -467,7 +465,7 @@ export default function HomeScreen() {
               <View style={s.ratePill}>
                 {exchangeRate ? (
                   <Text style={s.rateText}>
-                    💵 Blue ${exchangeRate.blue.toLocaleString("es-AR")} · Oficial ${exchangeRate.oficial.toLocaleString("es-AR")}
+                    Blue ${exchangeRate.blue.toLocaleString("es-AR")} · Oficial ${exchangeRate.oficial.toLocaleString("es-AR")}
                   </Text>
                 ) : (
                   <Text style={s.rateText}>Cargando cotización…</Text>
@@ -546,7 +544,22 @@ export default function HomeScreen() {
               {loading ? (
                 <ActivityIndicator color={C.accent} style={{ marginTop: 20 }} />
               ) : filtered.length === 0 ? (
-                <View style={s.emptyTx}><Text style={s.emptyTxText}>No hay movimientos.</Text></View>
+                <View style={s.emptyTx}>
+                  <View style={[s.emptyTxIcon, { borderColor: C.accent + "30", backgroundColor: C.accent + "0D" }]}>
+                    <Text style={{ fontSize: 26, color: C.accent }}>↕</Text>
+                  </View>
+                  <Text style={[s.emptyTxTitle, { color: C.text }]}>Sin movimientos aún</Text>
+                  <Text style={[s.emptyTxSub, { color: C.sub }]}>
+                    {"Cada registro es un paso hacia\nentender tu situación financiera."}
+                  </Text>
+                  <TouchableOpacity
+                    style={[s.emptyTxCta, { backgroundColor: C.accent }]}
+                    onPress={() => router.push("/modals/new-transaction" as any)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={s.emptyTxCtaText}>+ Registrar movimiento</Text>
+                  </TouchableOpacity>
+                </View>
               ) : (
                 <>
                   {filtered.slice(0, 15).map((tx) => <TransactionRow key={tx.id} tx={tx} accountMap={accountMap} />)}
@@ -571,21 +584,27 @@ export default function HomeScreen() {
             ) : (
               <View style={s.accountRows}>
                 <View style={s.accountRow}>
-                  <Text style={s.rowLabel}>🏦 Cuentas broker</Text>
+                  <Text style={s.rowLabel}>Cuentas broker</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rowCards}>
                     {investAccounts.map((item) => {
                       const style = ACCOUNT_TYPE_STYLE[item.account.type];
-                      const icon = ACCOUNT_TYPE_ICON[item.account.type];
                       return (
                         <TouchableOpacity
                           key={item.account.id}
-                          style={[cSt.card, { backgroundColor: style.bg, width: 155 }]}
+                          style={[cSt.card, {
+                            backgroundColor: style.bg,
+                            width: 155,
+                            borderWidth: 1,
+                            borderColor: "rgba(255,255,255,0.07)",
+                          }]}
                           onPress={() => router.push(`/modals/account-detail?id=${item.account.id}` as any)}
                           activeOpacity={0.82}
                         >
                           <View style={cSt.cardTop}>
                             <Text style={cSt.accountName} numberOfLines={1}>{item.account.name}</Text>
-                            <Text style={cSt.typeIcon}>{icon}</Text>
+                            <View style={[cSt.typeTag, { backgroundColor: style.accent + "22" }]}>
+                              <AppIcon name={ACCOUNT_ICON[item.account.type]} size={15} color={style.accent} />
+                            </View>
                           </View>
                           <Text style={cSt.balance} numberOfLines={1}>
                             {hideBalances ? "••••••" : formatAmount(item.balance, item.account.currency)}
@@ -625,7 +644,7 @@ export default function HomeScreen() {
               <View style={s.ratePill}>
                 {exchangeRate ? (
                   <Text style={s.rateText}>
-                    💵 Blue ${exchangeRate.blue.toLocaleString("es-AR")} · Oficial ${exchangeRate.oficial.toLocaleString("es-AR")}
+                    Blue ${exchangeRate.blue.toLocaleString("es-AR")} · Oficial ${exchangeRate.oficial.toLocaleString("es-AR")}
                   </Text>
                 ) : (
                   <Text style={s.rateText}>Cargando cotización…</Text>
@@ -725,13 +744,15 @@ function makeHomeStyles(C: AppColors) {
   emptyCards: { height: 100, backgroundColor: C.headerBg, alignItems: "center", justifyContent: "center", paddingBottom: 16 },
   emptyCardsText: { color: "rgba(255,255,255,0.65)", fontSize: 14 },
   emptyCardsLink: { color: C.accent, fontWeight: "700" },
-  totalsCard: { backgroundColor: C.card, borderRadius: 24, marginHorizontal: 20, marginTop: -16, padding: 20, ...shadow(0.08, 4, 16, 4), marginBottom: 20 },
-  totalsLabel: { fontSize: 13, fontWeight: "600", color: C.sub, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 },
+  totalsCard: { backgroundColor: C.card, borderRadius: 24, marginHorizontal: 20, marginTop: -16, padding: 20, ...shadow(0.08, 4, 16, 4), marginBottom: 20, borderWidth: 1, borderColor: C.border },
+  totalsLabel: { fontSize: 10, fontWeight: "700", color: C.sub, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 14 },
   totalsRow: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
   totalItem: { flex: 1, alignItems: "center" },
-  totalDivider: { width: 1, height: 40, backgroundColor: C.border },
-  totalCurrency: { fontSize: 12, fontWeight: "700", color: C.accent, letterSpacing: 1, marginBottom: 2 },
-  totalAmount: { fontSize: 22, fontWeight: "800", color: C.text },
+  totalItemPrimary: { alignItems: "flex-start", paddingLeft: 4 },
+  totalDivider: { width: StyleSheet.hairlineWidth, height: 52, backgroundColor: C.border, marginHorizontal: 8 },
+  totalCurrency: { fontSize: 11, fontWeight: "700", color: C.accent, letterSpacing: 1.2, marginBottom: 3, textTransform: "uppercase" },
+  totalAmount: { fontSize: 26, fontWeight: "800", color: C.text },
+  totalAmountPrimary: { fontSize: 32, letterSpacing: -0.5 },
   totalEquiv: { textAlign: "center", fontSize: 12, color: C.sub, marginBottom: 10, marginTop: 2 },
   ratePill: { backgroundColor: C.accentDim, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7, alignSelf: "center" },
   rateText: { fontSize: 12, color: C.accent, fontWeight: "600" },
@@ -744,8 +765,13 @@ function makeHomeStyles(C: AppColors) {
   txSectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
   sectionTitle: { fontSize: 17, fontWeight: "700", color: C.text },
   seeAllBtn: { fontSize: 13, fontWeight: "600", color: C.accent },
-  emptyTx: { alignItems: "center", paddingVertical: 40 },
+  emptyTx: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 20 },
   emptyTxText: { color: C.sub, fontSize: 14 },
+  emptyTxIcon: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", marginBottom: 18, borderWidth: 1.5 },
+  emptyTxTitle: { fontSize: 17, fontWeight: "700", marginBottom: 8 },
+  emptyTxSub: { fontSize: 13, textAlign: "center", lineHeight: 20, marginBottom: 28 },
+  emptyTxCta: { borderRadius: 24, paddingHorizontal: 22, paddingVertical: 11 },
+  emptyTxCtaText: { color: "#064E3B", fontWeight: "700", fontSize: 14 },
   moreTxBtn: { paddingVertical: 14, alignItems: "center", borderRadius: 12, backgroundColor: C.accentDim, marginTop: 4, marginBottom: 8 },
   moreTxText: { color: C.accent, fontWeight: "700", fontSize: 14 },
   cashCard: { backgroundColor: C.card, borderRadius: 20, marginHorizontal: 20, marginBottom: 20, padding: 18, ...shadow(0.05, 2, 10, 2) },
@@ -754,7 +780,7 @@ function makeHomeStyles(C: AppColors) {
   cashCell: { flex: 1, alignItems: "center" },
   cashDivider: { width: 1, height: 40, backgroundColor: C.border, marginHorizontal: 8 },
   cashCellLabel: { fontSize: 11, color: C.sub, fontWeight: "600", marginBottom: 4 },
-  cashCellValue: { fontSize: 17, fontWeight: "800" },
+  cashCellValue: { fontSize: 18, fontWeight: "800" },
   cashCellSub: { fontSize: 11, color: C.sub, marginTop: 2 },
   cashSep: { height: 1, backgroundColor: C.border, marginVertical: 14 },
   cashHistoryNote: { textAlign: "center", fontSize: 11, color: C.sub, marginTop: 8, fontStyle: "italic" },

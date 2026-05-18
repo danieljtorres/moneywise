@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import AppIcon from "../../src/components/AppIcon";
 import {
   getStatementById,
   deleteStatement,
@@ -98,6 +99,7 @@ function makeStyles(C: AppColors) {
     headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
     backIcon: { color: "#FFF", fontSize: 30, lineHeight: 34 },
+    headerTrashBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
     headerInfo: { flex: 1 },
     headerTitle: { color: "#FFF", fontSize: 18, fontWeight: "800" },
     headerSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, marginTop: 2 },
@@ -423,6 +425,9 @@ export default function StatementDetailScreen() {
             <Text style={s.headerTitle}>{fmtMonth(stmt.month)}</Text>
             <Text style={s.headerSub}>💳 {debt.name} · {debt.lender ?? "Tarjeta"}</Text>
           </View>
+          <TouchableOpacity style={s.headerTrashBtn} onPress={confirmDelete}>
+            <AppIcon name="trash" size={20} color="rgba(255,255,255,0.65)" />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -735,9 +740,6 @@ export default function StatementDetailScreen() {
               </Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity style={[s.actionBtn, s.deleteBtn]} onPress={confirmDelete}>
-            <Text style={[s.actionBtnText, s.deleteBtnText]}>🗑 Eliminar</Text>
-          </TouchableOpacity>
         </View>
 
       </ScrollView>

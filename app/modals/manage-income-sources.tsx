@@ -112,18 +112,18 @@ function makeStyles(C: AppColors) {
       padding: 24,
       paddingBottom: 40,
     },
-    sheetTitle: { fontSize: 18, fontWeight: "700", color: C.text, marginBottom: 16 },
-    label: { fontSize: 12, fontWeight: "600", color: C.sub, marginBottom: 6, marginTop: 14 },
-    input: {
-      backgroundColor: C.inputBg,
-      borderWidth: 1,
-      borderColor: C.border,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      fontSize: 15,
-      color: C.text,
-    },
+    sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
+    sheetTitle: { fontSize: 17, fontWeight: "700", color: C.text },
+    sheetCancel: { fontSize: 15, color: C.sub, padding: 4 },
+    sheetSave: { fontSize: 15, color: C.accent, fontWeight: "700", padding: 4 },
+    sheetSaveDisabled: { opacity: 0.4 },
+    label: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 0.8, textTransform: "uppercase", marginTop: 16, marginBottom: 4 },
+    fieldRow: { borderBottomWidth: 1, borderBottomColor: C.border },
+    input: { fontSize: 15, color: C.text, paddingVertical: 12 },
+    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.bg },
+    chipActive: { borderColor: C.accent, backgroundColor: C.accent + "22" },
+    chipText: { color: C.sub, fontSize: 13, fontWeight: "600" },
+    chipTextActive: { color: C.accent, fontWeight: "700" },
     segRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
     seg: {
       paddingHorizontal: 14,
@@ -318,27 +318,40 @@ export default function ManageIncomeSourcesScreen() {
       {showForm && (
         <View style={s.overlay}>
           <View style={s.sheet}>
-            <Text style={s.sheetTitle}>
-              {form.id ? "Editar fuente" : "Nueva fuente de ingreso"}
-            </Text>
+            <View style={s.sheetHeader}>
+              <TouchableOpacity onPress={() => setShowForm(false)}>
+                <Text style={s.sheetCancel}>Cancelar</Text>
+              </TouchableOpacity>
+              <Text style={s.sheetTitle}>{form.id ? "Editar fuente" : "Nueva fuente"}</Text>
+              <TouchableOpacity onPress={handleSave} disabled={saving}>
+                <Text style={[s.sheetSave, saving && s.sheetSaveDisabled]}>Guardar</Text>
+              </TouchableOpacity>
+            </View>
 
             <Text style={s.label}>NOMBRE</Text>
-            <TextInput
-              style={s.input}
-              value={form.name}
-              onChangeText={(t) => setForm((f) => ({ ...f, name: t }))}
-              placeholder="Ej: Trabajo principal, Freelance, Alquiler..."
-              placeholderTextColor={C.sub}
-              autoFocus
-            />
+            <View style={s.fieldRow}>
+              <TextInput
+                style={s.input}
+                value={form.name}
+                onChangeText={(t) => setForm((f) => ({ ...f, name: t }))}
+                placeholder="Ej: Trabajo principal, Freelance, Alquiler..."
+                placeholderTextColor={C.sub}
+                autoFocus
+              />
+            </View>
 
             <Text style={s.label}>TITULAR</Text>
-            <CustomSelect
-              options={holderOptions.length ? holderOptions : [{ label: "Daniel", value: "Daniel" }]}
-              value={form.owner}
-              onChange={(v) => setForm((f) => ({ ...f, owner: v }))}
-              accentColor={C.accent}
-            />
+            <View style={[s.segRow, { marginTop: 4 }]}>
+              {(holderOptions.length ? holderOptions : [{ label: "Daniel", value: "Daniel" }]).map((opt) => (
+                <TouchableOpacity
+                  key={opt.value}
+                  style={[s.chip, form.owner === opt.value && s.chipActive]}
+                  onPress={() => setForm((f) => ({ ...f, owner: opt.value }))}
+                >
+                  <Text style={[s.chipText, form.owner === opt.value && s.chipTextActive]}>{opt.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
             <Text style={s.label}>MONEDA POR DEFECTO</Text>
             <View style={s.segRow}>
@@ -355,18 +368,6 @@ export default function ManageIncomeSourcesScreen() {
               ))}
             </View>
 
-            <View style={s.sheetBtns}>
-              <TouchableOpacity style={s.cancelBtn} onPress={() => setShowForm(false)}>
-                <Text style={s.cancelBtnText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[s.saveBtn, saving && { opacity: 0.6 }]}
-                onPress={handleSave}
-                disabled={saving}
-              >
-                <Text style={s.saveBtnText}>Guardar</Text>
-              </TouchableOpacity>
-            </View>
           </View>
         </View>
       )}

@@ -19,6 +19,7 @@ import { shadow } from "../../src/utils/shadow";
 import { useTheme } from "../../src/theme/ThemeContext";
 import type { AppColors } from "../../src/theme";
 import BottomNav from "../../src/components/BottomNav";
+import AppIcon, { ACCOUNT_ICON } from "../../src/components/AppIcon";
 
 type AccountWithAssets = {
   account: Account;
@@ -26,11 +27,17 @@ type AccountWithAssets = {
   totalUsd: number;
 };
 
-const TYPE_ICONS: Record<Account["type"], string> = {
-  bank: "🏦", cash: "💵", wallet: "🌐", card: "💳", broker: "📈", other: "🗂",
-};
 const TYPE_LABELS: Record<Account["type"], string> = {
   bank: "Banco", cash: "Efectivo", wallet: "Billetera", card: "Tarjeta", broker: "Broker", other: "Otro",
+};
+
+const ACCOUNT_TYPE_STYLE: Record<Account["type"], { bg: string; accent: string }> = {
+  bank:   { bg: "#0C2444", accent: "#5B9CF6" },
+  cash:   { bg: "#07281A", accent: "#00C897" },
+  wallet: { bg: "#1A0C3D", accent: "#A78BFA" },
+  card:   { bg: "#09203C", accent: "#38BDF8" },
+  broker: { bg: "#251200", accent: "#F59E0B" },
+  other:  { bg: "#111920", accent: "#94A3B8" },
 };
 
 function makeStyles(C: AppColors) {
@@ -68,7 +75,7 @@ function makeStyles(C: AppColors) {
       paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10,
       flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     },
-    sectionTitle: { fontSize: 12, fontWeight: "700", color: C.sub, textTransform: "uppercase", letterSpacing: 0.8 },
+    sectionTitle: { fontSize: 11, fontWeight: "700", color: C.sub, textTransform: "uppercase", letterSpacing: 1.0 },
     sectionCount: { fontSize: 12, color: C.sub, fontWeight: "600" },
     toggleArchived: { fontSize: 12, color: C.accent, fontWeight: "700" },
     card: {
@@ -79,12 +86,11 @@ function makeStyles(C: AppColors) {
     },
     archivedCard: { opacity: 0.6 },
     iconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.accentDim, alignItems: "center", justifyContent: "center" },
-    iconText: { fontSize: 22 },
     cardBody: { flex: 1 },
     cardName: { fontSize: 15, fontWeight: "700", color: C.text },
     cardMeta: { fontSize: 12, color: C.sub, marginTop: 2 },
     cardRight: { alignItems: "flex-end" },
-    cardBalance: { fontSize: 17, fontWeight: "800", color: C.text },
+    cardBalance: { fontSize: 18, fontWeight: "800", color: C.text },
     cardBalanceNeg: { color: "#FF6B6B" },
     cardCurrency: { fontSize: 11, color: C.sub, fontWeight: "600", marginTop: 2 },
     archivedBadge: { backgroundColor: "#FF8F0022", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, marginTop: 4 },
@@ -151,6 +157,7 @@ export default function AccountsScreen() {
   }, 0);
 
   function renderCard(item: AccountWithAssets) {
+    const typeStyle = ACCOUNT_TYPE_STYLE[item.account.type];
     const primaryAsset = item.assets.find((e) => e.asset.ticker === item.account.currency) ?? item.assets[0];
     const primaryBalance = primaryAsset?.balance ?? 0;
     const primaryTicker = primaryAsset?.asset.ticker ?? item.account.currency;
@@ -162,8 +169,8 @@ export default function AccountsScreen() {
         onPress={() => router.push(`/modals/account-detail?id=${item.account.id}` as any)}
         activeOpacity={0.75}
       >
-        <View style={s.iconCircle}>
-          <Text style={s.iconText}>{TYPE_ICONS[item.account.type]}</Text>
+        <View style={[s.iconCircle, { backgroundColor: typeStyle.bg }]}>
+          <AppIcon name={ACCOUNT_ICON[item.account.type]} size={22} color={typeStyle.accent} />
         </View>
         <View style={s.cardBody}>
           <Text style={s.cardName} numberOfLines={1}>{item.account.name}</Text>
@@ -244,12 +251,12 @@ export default function AccountsScreen() {
 
         {/* ── Activos Líquidos ── */}
         <View style={s.sectionHeader}>
-          <Text style={s.sectionTitle}>💧 Activos Líquidos</Text>
+          <Text style={s.sectionTitle}>Activos Líquidos</Text>
           <Text style={s.sectionCount}>{liquidActive.length} cuenta{liquidActive.length !== 1 ? "s" : ""}</Text>
         </View>
         {liquidActive.length === 0 ? (
           <View style={s.emptyBox}>
-            <Text style={{ fontSize: 32, marginBottom: 8 }}>🏦</Text>
+            <AppIcon name="bank" size={36} color={C.sub} />
             <Text style={s.emptyText}>No tenés cuentas activas.</Text>
           </View>
         ) : (
@@ -258,7 +265,7 @@ export default function AccountsScreen() {
 
         {/* ── Inversiones ── */}
         <View style={s.sectionHeader}>
-          <Text style={s.sectionTitle}>📈 Inversiones</Text>
+          <Text style={s.sectionTitle}>Inversiones</Text>
           <Text style={s.sectionCount}>{investActive.length} cuenta{investActive.length !== 1 ? "s" : ""}</Text>
         </View>
         {investActive.length > 0 && (
@@ -279,7 +286,7 @@ export default function AccountsScreen() {
         )}
         {investActive.length === 0 ? (
           <View style={s.emptyBox}>
-            <Text style={{ fontSize: 32, marginBottom: 8 }}>📈</Text>
+            <AppIcon name="broker" size={36} color={C.sub} />
             <Text style={s.emptyText}>No tenés cuentas broker activas.</Text>
           </View>
         ) : (

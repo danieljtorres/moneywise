@@ -115,18 +115,14 @@ function makeStyles(C: AppColors) {
       padding: 24,
       paddingBottom: 40,
     },
-    sheetTitle: { fontSize: 18, fontWeight: "700", color: C.text, marginBottom: 20 },
-    label: { fontSize: 12, fontWeight: "600", color: C.sub, marginBottom: 6, marginTop: 14 },
-    input: {
-      backgroundColor: C.inputBg,
-      borderWidth: 1,
-      borderColor: C.border,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      fontSize: 15,
-      color: C.text,
-    },
+    sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
+    sheetTitle: { fontSize: 17, fontWeight: "700", color: C.text },
+    sheetCancel: { fontSize: 15, color: C.sub, padding: 4 },
+    sheetSave: { fontSize: 15, color: C.accent, fontWeight: "700", padding: 4 },
+    sheetSaveDisabled: { opacity: 0.4 },
+    label: { fontSize: 11, fontWeight: "700", color: C.sub, letterSpacing: 0.8, textTransform: "uppercase", marginTop: 16, marginBottom: 4 },
+    fieldRow: { borderBottomWidth: 1, borderBottomColor: C.border },
+    input: { fontSize: 15, color: C.text, paddingVertical: 12 },
     colorRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 },
     colorDot: { width: 32, height: 32, borderRadius: 16 },
     colorDotActive: { borderWidth: 3, borderColor: "#FFF", ...shadow(0.3, 2, 4, 4) },
@@ -293,17 +289,27 @@ export default function ManageHoldersScreen() {
       {showForm && (
         <View style={s.overlay}>
           <View style={s.sheet}>
-            <Text style={s.sheetTitle}>{form.id ? "Editar titular" : "Nuevo titular"}</Text>
+            <View style={s.sheetHeader}>
+              <TouchableOpacity onPress={() => setShowForm(false)}>
+                <Text style={s.sheetCancel}>Cancelar</Text>
+              </TouchableOpacity>
+              <Text style={s.sheetTitle}>{form.id ? "Editar titular" : "Nuevo titular"}</Text>
+              <TouchableOpacity onPress={handleSave} disabled={saving}>
+                <Text style={[s.sheetSave, saving && s.sheetSaveDisabled]}>Guardar</Text>
+              </TouchableOpacity>
+            </View>
 
             <Text style={s.label}>NOMBRE</Text>
-            <TextInput
-              style={s.input}
-              value={form.name}
-              onChangeText={(t) => setForm((f) => ({ ...f, name: t }))}
-              placeholder="Ej: Daniel, María, Empresa..."
-              placeholderTextColor={C.sub}
-              autoFocus
-            />
+            <View style={s.fieldRow}>
+              <TextInput
+                style={s.input}
+                value={form.name}
+                onChangeText={(t) => setForm((f) => ({ ...f, name: t }))}
+                placeholder="Ej: Daniel, María, Empresa..."
+                placeholderTextColor={C.sub}
+                autoFocus
+              />
+            </View>
 
             <Text style={s.label}>COLOR</Text>
             <View style={s.colorRow}>
@@ -316,18 +322,6 @@ export default function ManageHoldersScreen() {
               ))}
             </View>
 
-            <View style={s.sheetBtns}>
-              <TouchableOpacity style={s.cancelBtn} onPress={() => setShowForm(false)}>
-                <Text style={s.cancelBtnText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[s.saveBtn, saving && { opacity: 0.6 }]}
-                onPress={handleSave}
-                disabled={saving}
-              >
-                <Text style={s.saveBtnText}>Guardar</Text>
-              </TouchableOpacity>
-            </View>
           </View>
         </View>
       )}

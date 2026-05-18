@@ -8,6 +8,9 @@ import {
   RefreshControl,
   Platform,
   Alert,
+  Modal,
+  TextInput,
+  KeyboardAvoidingView,
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -155,6 +158,16 @@ function makeStyles(C: AppColors) {
     emptyIcon: { fontSize: 36, marginBottom: 8 },
     emptyText: { color: C.sub, fontSize: 14 },
     notesText: { color: C.text, fontSize: 14, lineHeight: 22 },
+    // ── Payment sheet
+    payOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+    paySheet: { backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
+    paySheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 24 },
+    paySheetCancel: { fontSize: 15, color: C.sub },
+    paySheetTitle: { fontSize: 17, fontWeight: "700", color: C.text },
+    paySheetSave: { fontSize: 15, color: C.accent, fontWeight: "700" },
+    payFieldLabel: { fontSize: 11, fontWeight: "700", color: C.sub, textTransform: "uppercase" as const, letterSpacing: 1.0, marginTop: 20, marginBottom: 4 },
+    payFieldRow: { borderBottomWidth: 1, borderBottomColor: C.border },
+    payInput: { fontSize: 15, color: C.text, paddingVertical: 12 },
   });
 }
 
@@ -203,6 +216,10 @@ export default function DebtDetailScreen() {
   const [debt, setDebt] = useState<Debt | null>(null);
   const [payments, setPayments] = useState<DebtPayment[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [showPaySheet, setShowPaySheet] = useState(false);
+  const [payAmount, setPayAmount] = useState("");
+  const [payNote, setPayNote] = useState("");
+  const [payDate, setPayDate] = useState(new Date().toISOString().split("T")[0]);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -219,45 +236,23 @@ export default function DebtDetailScreen() {
     setRefreshing(false);
   }, [load]);
 
-  async function handleAddPayment() {
+  function handleAddPayment() {
     if (!debt) return;
-    if (Platform.OS === "web") {
-      const amtStr = (global as any).window?.prompt(
-        `Registrar pago para "${debt.name}"\n\nMonto (${debt.currency}):`,
-        ""
-      );
-      const amount = parseFloat(amtStr ?? "");
-      if (!isNaN(amount) && amount > 0) {
-        const note = (global as any).window?.prompt("Nota (opcional):", "") || undefined;
-        await addDebtPayment(
-          debt.id,
-          amount,
-          new Date().toISOString().split("T")[0],
-          undefined,
-          note
-        );
-        await load();
-      }
-    } else {
-      Alert.prompt(
-        "Registrar pago",
-        `Monto en ${debt.currency}:`,
-        async (amtStr) => {
-          const amount = parseFloat(amtStr ?? "");
-          if (!isNaN(amount) && amount > 0) {
-            await addDebtPayment(
-              debt.id,
-              amount,
-              new Date().toISOString().split("T")[0]
-            );
-            await load();
-          }
-        },
-        "plain-text",
-        "",
-        "numeric"
-      );
-    }
+    setPayAmount("");
+    setPayNote("");
+    setPayDate(new Date().toISOString().split("T")[0]);
+    setShowPaySheet(true);
+  }
+
+  async function submitPayment() {
+    if (!debt) return;
+    const amount = parseFloat(payAmount.replace(",", "."));
+    if (isNaN(amount) || amount <= 0) return Alert.alert("Error", "Ingresá un monto válido");
+    await addDebtPayment(debt.id, amount, payDate, undefined, payNote.trim() || undefined);
+    setShowPaySheet(false);
+    setPayAmount("");
+    setPayNote("");
+    await load();
   }
 
   if (!debt) {
@@ -494,6 +489,60 @@ export default function DebtDetailScreen() {
           </>
         ) : null}
       </ScrollView>
+
+      {/* ── Payment sheet ── */}
+      <Modal visible={showPaySheet} transparent animationType="slide" onRequestClose={() => setShowPaySheet(false)}>
+        <KeyboardAvoidingView style={s.payOverlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <View style={s.paySheet}>
+            <View style={s.paySheetHeader}>
+              <TouchableOpacity onPress={() => setShowPaySheet(false)}>
+                <Text style={s.paySheetCancel}>Cancelar</Text>
+              </TouchableOpacity>
+              <Text style={s.paySheetTitle}>Registrar pago</Text>
+              <TouchableOpacity onPress={submitPayment}>
+                <Text style={s.paySheetSave}>Guardar</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={[s.payFieldLabel, { marginTop: 0 }]}>MONTO ({debt.currency})</Text>
+            <View style={s.payFieldRow}>
+              <TextInput
+                style={s.payInput}
+                value={payAmount}
+                onChangeText={setPayAmount}
+                placeholder="0"
+                placeholderTextColor={s.paySheetCancel.color as string}
+                keyboardType="decimal-pad"
+                autoFocus
+              />
+            </View>
+
+            <Text style={s.payFieldLabel}>FECHA</Text>
+            <View style={s.payFieldRow}>
+              <TextInput
+                style={s.payInput}
+                value={payDate}
+                onChangeText={setPayDate}
+                placeholder="AAAA-MM-DD"
+                placeholderTextColor={s.paySheetCancel.color as string}
+                keyboardType="numbers-and-punctuation"
+              />
+            </View>
+
+            <Text style={s.payFieldLabel}>NOTA (OPCIONAL)</Text>
+            <View style={s.payFieldRow}>
+              <TextInput
+                style={s.payInput}
+                value={payNote}
+                onChangeText={setPayNote}
+                placeholder="Observación..."
+                placeholderTextColor={s.paySheetCancel.color as string}
+                returnKeyType="done"
+              />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }
